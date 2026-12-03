@@ -96,7 +96,82 @@ class TestSyote(unittest.TestCase):
             "Virhe: Tuntematon BibTeX tyyppi: invalid"
         )
 
-        ##self.assertTrue(self.tiedosto.exists())
+    def test_new_duplicate_viitekoodi(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "ABC123",
+            "DEF456",
+            "Smith",
+            "Foo",
+            "Journal",
+            "2025",
+            "exit",
+            "n"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call("Viitekoodi löytyy jo!")
+        self.assertEqual(len(self.s.viitteet), 2)
+        self.assertEqual(self.s.viitteet[1].viitekoodi, "DEF456")
+
+
+    def test_new_cancel_type(self):
+        with patch("builtins.input", side_effect=[
+            "new",
+            "cancel",
+            "exit"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+
+
+    def test_new_cancel_reference_code(self):
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "cancel",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+        mock_print.assert_any_call("Cancelled creating a new citation\n")
+
+
+    def test_new_cancel_attribute(self):
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "ABC123",
+            "Smith",
+            "cancel",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+        mock_print.assert_any_call("Cancelled creating a new citation\n")
+
+    def test_new_cancel_author(self):
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "ABC123",
+            "cancel",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+
+        mock_print.assert_any_call(
+            "Cancelled creating a new citation\n"
+        )
+    
 
     def test_edit(self):
         self.tiedosto.write_text(json.dumps({
@@ -360,6 +435,406 @@ class TestSyote(unittest.TestCase):
         mock_print.assert_any_call(
             "Unknown list command. Try 'list' or 'list attribute:value'."
         )
+
+
+    
+    
+    #delete
+    def test_delete_viitekoodilla(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "delete ABC123",
+            "exit",
+            "y"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+        self.assertTrue(self.tiedosto.exists())
+
+        data = json.loads(self.tiedosto.read_text(encoding="utf-8"))
+        self.assertNotIn("ABC123", data)
+
+    def test_delete_numerolla(self):
+        self.luo_testiviite("ABC123")
+        self.luo_testiviite("DEF456")
+
+        with patch("builtins.input", side_effect=[
+            "delete",
+            "1",
+            "exit",
+            "y"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertEqual(self.s.viitteet[0].viitekoodi, "DEF456")
+
+        data = json.loads(self.tiedosto.read_text(encoding="utf-8"))
+        self.assertNotIn("ABC123", data)
+        self.assertIn("DEF456", data)
+
+    def test_delete_cancel(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "delete",
+            "0",
+            "exit"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertFalse(self.s.unsaved)
+
+    def test_delete_virheellinen_numero(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "delete",
+            "abc",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertFalse(self.s.unsaved)
+
+        mock_print.assert_any_call(
+            "No number given, or it was faulty, no citation was deleted"
+        )
+
+    def test_delete_indeksi_ei_loytynyt(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "delete",
+            "5",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertFalse(self.s.unsaved)
+
+        mock_print.assert_any_call("Index not found :(")
+
+    def test_delete_tuntematon_viitekoodi(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "delete EI_OLE",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertFalse(self.s.unsaved)
+
+        mock_print.assert_any_call(
+            "Reference code doesnt refer to an existing citation, nothing was deleted."
+        )
+
+
+#help test
+    def test_help(self):
+        with patch("builtins.input", side_effect=[
+            "help",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n"
+        )
+
+
+    def test_help_help(self):
+        with patch("builtins.input", side_effect=[
+            "help help",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Lists all available commands, (help [command]) prints specific commands info\n"
+        )
+
+
+    def test_help_new(self):
+        with patch("builtins.input", side_effect=[
+            "help new",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Start adding a new citation (new [type])\n"
+        )
+
+
+    def test_help_list(self):
+        with patch("builtins.input", side_effect=[
+            "help list",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Gives list of all existing citations\nlist tags lists tags and citations tagged with them"
+        )
+
+
+    def test_help_delete(self):
+        with patch("builtins.input", side_effect=[
+            "help delete",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Delete a citation by delete, then selecting the correct index from the printed list\n"
+            "or by delete [reference code]\n"
+        )
+
+
+    def test_help_edit(self):
+        with patch("builtins.input", side_effect=[
+            "help edit",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Edit an existing citation (edit [Reference code])\n"
+            "Asks for info again, type updated info, press enter to move next\n"
+            "Just press enter, if you dont want to change the field\n"
+        )
+
+
+    def test_help_exit(self):
+        with patch("builtins.input", side_effect=[
+            "help exit",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Closes and shuts down the application,\nall additions are automatically saved.\n"
+        )
+
+
+    def test_help_types(self):
+        with patch("builtins.input", side_effect=[
+            "help types",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Gives a list of the available types of citations\n"
+        )
+
+
+    def test_help_bibtex(self):
+        with patch("builtins.input", side_effect=[
+            "help bibtex",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Creates .bib file from current citations"
+        )
+
+
+    def test_help_tag(self):
+        with patch("builtins.input", side_effect=[
+            "help tag",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Group citations by category by giving them a tag. (tag [code] [name] )\n"
+        )
+
+
+    def test_help_save(self):
+        with patch("builtins.input", side_effect=[
+            "help save",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "save current modifications\n"
+        )
+
+
+    def test_help_unknown_command(self):
+        with patch("builtins.input", side_effect=[
+            "help unknown",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Try again, no such command found!\n"
+        )
+
+
+    def test_tag(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "tag ABC123 science",
+            "exit",
+            "y"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        viite = self.s.viitteet[0]
+
+        self.assertIn("science", viite.get_tags())
+        self.assertTrue(self.tiedosto.exists())
+
+        mock_print.assert_any_call(
+            "Tag: ", "science", " set for citation: ", "ABC123"
+        )
+
+
+    def test_tag_virheellinen_kaytto(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "tag ABC123",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Usage: tag [code] [tag]"
+        )
+
+        self.assertFalse(self.s.unsaved)
+
+
+    def test_tag_tuntematon_viitekoodi(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "tag EI_OLE science",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 1)
+        self.assertEqual(self.s.viitteet[0].get_tags(), [])
+        self.assertFalse(self.s.unsaved)
+
+
+    def test_tag_tallennetaan(self):
+        self.luo_testiviite("ABC123")
+
+        with patch("builtins.input", side_effect=[
+            "tag ABC123 science",
+            "exit",
+            "y"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        data = json.loads(self.tiedosto.read_text(encoding="utf-8"))
+
+        self.assertIn("science", data["ABC123"]["tags"])
+
+
+    #list
+
+    def test_list_unknown_command(self):
+        with patch("builtins.input", side_effect=[
+            "list unknown",
+            "exit"
+        ]):
+            with patch.object(self.s.list_obj, "listaa") as mock_list:
+                with patch.object(self.s.list_obj, "listaa_tagit") as mock_tags:
+                    self.s.kysy_syotetta(self.tiedosto)
+
+        mock_list.assert_not_called()
+        mock_tags.assert_not_called()
+
+    #types
+    def test_types(self):
+        with patch("builtins.input", side_effect=["types", "exit"]):
+            with patch.object(self.s.list_obj, "types") as mock_types:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_types.assert_called_once()
+
+    #bibtex
+    def test_bibtex(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=["bibtex", "exit"]):
+            with patch.object(self.s, "tallenna_bib") as mock_bib:
+                with patch("builtins.print") as mock_print:
+                    self.s.kysy_syotetta(self.tiedosto)
+
+        mock_bib.assert_called_once()
+        mock_print.assert_any_call("BibTeX file created!")
+
+    def test_tallenna_bib(self):
+        self.luo_testiviite()
+
+        bib_file = Path(self.tmp.name) / "test.bib"
+
+        self.s.tallenna_bib(bib_file)
+
+        self.assertTrue(bib_file.exists())
+
+        content = bib_file.read_text(encoding="utf-8")
+
+        self.assertIn("@article", content)
+        self.assertIn("Testiartikkeli", content)
+
+    def test_onko_cancel(self):
+        with patch("builtins.input", return_value="ABC123"):
+            tulos = self.s.onko_cancel("Reference code: ")
+
+        self.assertEqual(tulos, "ABC123")
+
+
+    def test_onko_cancel_cancel(self):
+        with patch("builtins.input", return_value="cancel"):
+            tulos = self.s.onko_cancel("Reference code: ")
+
+        self.assertIsNone(tulos)
+
+
+    def test_onko_cancel_ignores_case(self):
+        with patch("builtins.input", return_value="CANCEL"):
+            tulos = self.s.onko_cancel("Reference code: ")
+
+        self.assertIsNone(tulos)
 
 if __name__ == "__main__":
     unittest.main()
