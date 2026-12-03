@@ -155,6 +155,22 @@ class TestSyote(unittest.TestCase):
 
         self.assertEqual(len(self.s.viitteet), 0)
         mock_print.assert_any_call("Cancelled creating a new citation\n")
+
+    def test_new_cancel_author(self):
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "ABC123",
+            "cancel",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+
+        mock_print.assert_any_call(
+            "Cancelled creating a new citation\n"
+        )
     
 
     def test_edit(self):
@@ -248,6 +264,176 @@ class TestSyote(unittest.TestCase):
 
         mock_print.assert_any_call(
             "Usage: edit [code] or edit [code] [attribute]"
+        )
+
+    
+    def test_list_kaikki_viitteet(self):
+        self.luo_testiviite("ABC123")
+        self.luo_testiviite("DEF456")
+
+        with patch("builtins.input", side_effect=[
+            "list",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+        self.assertIn("DEF456", tuloste)
+
+    def test_list_tyhjalla_listalla(self):
+        with patch("builtins.input", side_effect=[
+            "list",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_called()
+
+    def test_list_type_book(self):
+        kirja = Reference("book")
+        kirja.set_viitekoodi("BOOK123")
+        kirja.set_attribute("title", "Kirja")
+        self.s.viitteet.append(kirja)
+
+        self.luo_testiviite("ARTICLE123")
+
+        with patch("builtins.input", side_effect=[
+            "list type:book",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("BOOK123", tuloste)
+        self.assertNotIn("ARTICLE123", tuloste)
+
+    def test_list_author(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:taavetti",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_osittainen_haku(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list title:artikkeli",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_kirjainkoko(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:TAAVETTI",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_ei_tuloksia(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:pekka",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "No citations found with author:pekka"
+        )
+
+    def test_list_tuntematon_attribuutti(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list unknown:test",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "No citations found with unknown:test"
+        )
+
+    def test_list_tags(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list tags",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call("---------------------------------------")
+
+        self.assertEqual(
+            mock_print.call_args_list.count(
+                unittest.mock.call("---------------------------------------")
+            ),
+            2
+        )
+
+    def test_list_puuttuva_hakusana(self):
+        with patch("builtins.input", side_effect=[
+            "list author:",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Usage: list [attribute]:[search term]"
+        )
+
+    def test_list_tuntematon_komento(self):
+        with patch("builtins.input", side_effect=[
+            "list something",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Unknown list command. Try 'list' or 'list attribute:value'."
         )
 
 
@@ -417,7 +603,7 @@ class TestSyote(unittest.TestCase):
 
         mock_print.assert_any_call(
             "Delete a citation by delete, then selecting the correct index from the printed list\n"
-                        "or by delete [reference code]\n"
+            "or by delete [reference code]\n"
         )
 
 
@@ -583,25 +769,6 @@ class TestSyote(unittest.TestCase):
 
 
     #list
-    def test_list(self):
-        self.luo_testiviite()
-
-        with patch("builtins.input", side_effect=["list", "exit"]):
-            with patch.object(self.s.list_obj, "listaa") as mock_listaa:
-                self.s.kysy_syotetta(self.tiedosto)
-
-        mock_listaa.assert_called_once_with(self.s.viitteet)
-
-
-    def test_list_tags(self):
-        self.luo_testiviite()
-
-        with patch("builtins.input", side_effect=["list tags", "exit"]):
-            with patch.object(self.s.list_obj, "listaa_tagit") as mock_tags:
-                with patch("builtins.print"):
-                    self.s.kysy_syotetta(self.tiedosto)
-
-        mock_tags.assert_called_once_with(self.s.viitteet)
 
     def test_list_unknown_command(self):
         with patch("builtins.input", side_effect=[
@@ -668,8 +835,6 @@ class TestSyote(unittest.TestCase):
             tulos = self.s.onko_cancel("Reference code: ")
 
         self.assertIsNone(tulos)
-
-    
 
 if __name__ == "__main__":
     unittest.main()
