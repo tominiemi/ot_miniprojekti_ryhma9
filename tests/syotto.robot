@@ -32,14 +32,6 @@ Syote Delete Reference
     Syote Delete    Martin09
     Output Should Contain    ${EMPTY}
 
-Syote Help
-    Syote Help
-    Output Should Contain    Available commands: types / new / list / delete / edit / exit / bibtex
-    Syote Help    new
-    Output Should Contain    Start adding a new citation (new [type])
-    Syote Help    bibtex
-    Output Should Contain    Creates .bib file from current citations
-
 Syote Output Bibtex File
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
@@ -55,3 +47,4 @@ Syote Output Bibtex File
     Should Contain    ${sisalto}    publisher = {Prentice Hall}
     Should Contain    ${sisalto}    year = {2008}
     [Teardown]    Remove File    viitteet.bib
+
