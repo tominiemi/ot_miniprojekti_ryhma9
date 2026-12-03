@@ -19,15 +19,29 @@ class Reference:
 
         definition = self.get_definition()
 
-        # Alustetaan pakolliset attribuutit
-        for field in definition["required"]:
+        self.required = definition["required"]
+        self.optional = definition["optional"]
+
+        for field in self.required:
             if isinstance(field, list):
                 for alternative in field:
                     self.attributes[alternative] = None
             else:
                 self.attributes[field] = None
-        if "author" in self.attributes:
-            self.attributes["author"] = []
+
+            
+
+# Alustetaan valinnaiset attribuutit
+        for field in self.optional:
+            if isinstance(field, list):
+                for alternative in field:
+                    self.attributes[alternative] = None
+            else:
+                self.attributes[field] = None
+
+        for field in ("author", "editor"):
+            if field in self.attributes:
+                self.attributes[field] = []
 
 
 
@@ -103,3 +117,7 @@ class Reference:
 
     def get_tags(self):
         return self.tagit
+    def add_editor(self, editor):
+        if "editor" not in self.attributes:
+            raise ValueError("This reference type does not support editors")
+        self.attributes["editor"].append(editor)
