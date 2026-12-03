@@ -62,7 +62,10 @@ class Syote:
                 command = osat[1] if len(osat) > 1 else ""
                 
                 if command == "":
-                    self.list_obj.listaa(self.viitteet)
+                    if self.viitteet:
+                        self.list_obj.listaa(self.viitteet)
+                    else:
+                        print("No citations available.")
 
                 elif command == "tags":
                     print("---------------------------------------")
@@ -107,7 +110,7 @@ class Syote:
                         print(f"No citations found with {attribuutti}:{hakusana}")
                 
                 else: 
-                    print("Unkown list command. Try 'list' or 'list attribute:value'.")
+                    print("Unknown list command. Try 'list' or 'list attribute:value'.")
             elif inp.startswith("new"):
                 cancelled = False 
                 
