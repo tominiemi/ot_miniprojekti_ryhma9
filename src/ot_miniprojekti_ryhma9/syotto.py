@@ -176,7 +176,11 @@ class Syote:
                 print("Created new citation")
 
             elif inp.startswith("find"):
-                doi = inp.split()[1]
+                osat = inp.split()
+                if len(osat) == 1:
+                    print("Usage: find https://doi.org/10.1112/jlms/s2-7.4.709")
+                    continue
+                doi = osat[1]
                 response = get_citation(doi)
                 if response is None:
                     continue
