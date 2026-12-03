@@ -30,9 +30,15 @@ Syote Edit Single
     Input    ${uusiarvo}
     Run Application
 
-Syote Delete
+Syote Delete With Ref
     [Arguments]    ${viitekoodi}
     Input    delete ${viitekoodi}
+    Run Application
+
+Syote Delete With Index
+    [Arguments]    ${index}
+    Input    delete
+    Input    ${index}
     Run Application
 
 Syote Help

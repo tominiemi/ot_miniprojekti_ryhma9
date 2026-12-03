@@ -25,11 +25,24 @@ Edit Reference Single Field
     Syote List
     Output Should Contain    Martin09: Martin, Robert (1923). Clean Code. Prentice Hall.
 
+Delete Reference By Index
+    Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
+    Syote New    book    muumikirja    Jansson, Tove    Petri    Muumit Kouvolassa    Ottava    2003
+    Syote List
+    Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
+    Output Should Contain    muumikirja: Jansson, Tove (2003). Muumit Kouvolassa. Ottava.
+    Syote Delete With Index   2
+    Syote List
+    Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
+    Syote Delete With Index   1
+    Syote List
+    Output Should Contain    ${EMPTY}
+
 Delete Reference By Code
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
-    Syote Delete    Martin09
+    Syote Delete With Ref    Martin09
     Output Should Contain    ${EMPTY}
 
 Create Bibtex File From References
