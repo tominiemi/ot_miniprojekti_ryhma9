@@ -69,6 +69,6 @@ Syote DOI
 
 Syote DOI But Don't Add
     [Arguments]    ${doi}
-    Input    find ${doi}
+    Input    doi ${doi}
     Input    n
     Run Application
