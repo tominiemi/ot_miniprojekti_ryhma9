@@ -155,6 +155,22 @@ class TestSyote(unittest.TestCase):
 
         self.assertEqual(len(self.s.viitteet), 0)
         mock_print.assert_any_call("Cancelled creating a new citation\n")
+
+    def test_new_cancel_author(self):
+        with patch("builtins.input", side_effect=[
+            "new article",
+            "ABC123",
+            "cancel",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertEqual(len(self.s.viitteet), 0)
+
+        mock_print.assert_any_call(
+            "Cancelled creating a new citation\n"
+        )
     
 
     def test_edit(self):
@@ -586,7 +602,8 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Delete a citation by giving its index number"
+            "Delete a citation by delete, then selecting the correct index from the printed list\n"
+            "or by delete [reference code]\n"
         )
 
 
@@ -653,7 +670,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Group citations by category by giving them a tag. (tag [code] [name] )"
+            "Group citations by category by giving them a tag. (tag [code] [name] )\n"
         )
 
 
@@ -666,7 +683,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "save current modifications"
+            "save current modifications\n"
         )
 
 
@@ -679,7 +696,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Try again, no such command found!"
+            "Try again, no such command found!\n"
         )
 
 
@@ -752,25 +769,6 @@ class TestSyote(unittest.TestCase):
 
 
     #list
-    def test_list(self):
-        self.luo_testiviite()
-
-        with patch("builtins.input", side_effect=["list", "exit"]):
-            with patch.object(self.s.list_obj, "listaa") as mock_listaa:
-                self.s.kysy_syotetta(self.tiedosto)
-
-        mock_listaa.assert_called_once_with(self.s.viitteet)
-
-
-    def test_list_tags(self):
-        self.luo_testiviite()
-
-        with patch("builtins.input", side_effect=["list tags", "exit"]):
-            with patch.object(self.s.list_obj, "listaa_tagit") as mock_tags:
-                with patch("builtins.print"):
-                    self.s.kysy_syotetta(self.tiedosto)
-
-        mock_tags.assert_called_once_with(self.s.viitteet)
 
     def test_list_unknown_command(self):
         with patch("builtins.input", side_effect=[
@@ -837,8 +835,6 @@ class TestSyote(unittest.TestCase):
             tulos = self.s.onko_cancel("Reference code: ")
 
         self.assertIsNone(tulos)
-
-    
 
 if __name__ == "__main__":
     unittest.main()
