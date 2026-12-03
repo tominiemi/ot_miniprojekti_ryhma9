@@ -92,3 +92,17 @@ Find Reference By DOI
     Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
     Syote List
     Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
+
+Filter References By Attribute Value
+    Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
+    Syote New    book    muumikirja    Jansson, Tove    Petri    Muumit Kouvolassa    Ottava    2003
+    Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
+    Syote List    type:book
+    ${odotettu}=    Catenate    SEPARATOR=\n
+    ...    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    ...    muumikirja: Jansson Tove (2006). Muumit Kouvolassa. Otava.
+    Output Should Contain    ${odotettu}
+    Syote List    type:article
+    Output Should Contain    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    Syote List    author:Tove
+    Output Should Contain    muumikirja: Jansson Tove (2006). Muumit Kouvolassa. Otava.
