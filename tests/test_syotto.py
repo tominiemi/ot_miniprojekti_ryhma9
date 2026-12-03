@@ -196,5 +196,175 @@ class TestSyote(unittest.TestCase):
             "Usage: edit [code] or edit [code] [attribute]"
         )
 
+    
+    def test_list_kaikki_viitteet(self):
+        self.luo_testiviite("ABC123")
+        self.luo_testiviite("DEF456")
+
+        with patch("builtins.input", side_effect=[
+            "list",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+        self.assertIn("DEF456", tuloste)
+
+    def test_list_tyhjalla_listalla(self):
+        with patch("builtins.input", side_effect=[
+            "list",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_called()
+
+    def test_list_type_book(self):
+        kirja = Reference("book")
+        kirja.set_viitekoodi("BOOK123")
+        kirja.set_attribute("title", "Kirja")
+        self.s.viitteet.append(kirja)
+
+        self.luo_testiviite("ARTICLE123")
+
+        with patch("builtins.input", side_effect=[
+            "list type:book",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("BOOK123", tuloste)
+        self.assertNotIn("ARTICLE123", tuloste)
+
+    def test_list_author(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:taavetti",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_osittainen_haku(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list title:artikkeli",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_kirjainkoko(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:TAAVETTI",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tuloste = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("ABC123", tuloste)
+
+    def test_list_ei_tuloksia(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list author:pekka",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "No citations found with author:pekka"
+        )
+
+    def test_list_tuntematon_attribuutti(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list unknown:test",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "No citations found with unknown:test"
+        )
+
+    def test_list_tags(self):
+        self.luo_testiviite()
+
+        with patch("builtins.input", side_effect=[
+            "list tags",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call("---------------------------------------")
+
+        self.assertEqual(
+            mock_print.call_args_list.count(
+                unittest.mock.call("---------------------------------------")
+            ),
+            2
+        )
+
+    def test_list_puuttuva_hakusana(self):
+        with patch("builtins.input", side_effect=[
+            "list author:",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Usage: list [attribute]:[search term]"
+        )
+
+    def test_list_tuntematon_komento(self):
+        with patch("builtins.input", side_effect=[
+            "list something",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "Unknown list command. Try 'list' or 'list attribute:value'."
+        )
+
 if __name__ == "__main__":
     unittest.main()
