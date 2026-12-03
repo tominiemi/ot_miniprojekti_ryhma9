@@ -255,7 +255,8 @@ class Syote:
                     case "list":
                         print("Gives list of all existing citations\nlist tags lists tags and citations tagged with them")
                     case "delete":
-                        print("Delete a citation by giving its index number")
+                        print("Delete a citation by delete, then selecting the correct index from the printed list\n"
+                        "or by delete [reference code]\n")
                     case "edit":
                         print("Edit an existing citation (edit [Reference code])\n" \
                         "Asks for info again, type updated info, press enter to move next\n" \
@@ -267,11 +268,11 @@ class Syote:
                     case "bibtex":
                         print("Creates .bib file from current citations")
                     case "tag":
-                        print("Group citations by category by giving them a tag. (tag [code] [name] )")
+                        print("Group citations by category by giving them a tag. (tag [code] [name] )\n")
                     case "save":
-                        print("save current modifications")
+                        print("save current modifications\n")
                     case _:
-                        print("Try again, no such command found!")
+                        print("Try again, no such command found!\n")
 
             elif inp == "save":
                 self.tallenna(tiedosto)
