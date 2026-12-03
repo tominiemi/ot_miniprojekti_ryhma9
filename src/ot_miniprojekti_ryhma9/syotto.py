@@ -172,7 +172,8 @@ class Syote:
                     print("Cancelled creating a new citation\n")
                     continue
                 self.unsaved = True
-                self.viitteet.append(viite) 
+                self.viitteet.append(viite)
+                self.tallenna(tiedosto) 
                 print("Created new citation")
 
             elif inp.startswith("find"):
@@ -222,6 +223,8 @@ class Syote:
                                     print(v.viitekoodi, " deleted")
                                     self.viitteet.pop(ind)
                             self.unsaved = True
+                            self.tallenna(tiedosto)
+                            
                             print("---------------------------------------")
                         except ValueError:
                             print("No number given, or it was faulty, no citation was deleted")
@@ -233,6 +236,7 @@ class Syote:
                                 self.viitteet.pop(ind)
                                 self.unsaved = True
                                 poistettu = True
+                                self.tallenna(tiedosto)
                                 print(v.viitekoodi, " deleted")
 
                         if not poistettu:
@@ -290,6 +294,7 @@ class Syote:
                             viite.set_attribute(key, uusi_arvo)
 
                 self.unsaved = True
+                self.tallenna(tiedosto)
                 print("\nReference updated")
 
             elif inp.startswith("tag"):
@@ -303,6 +308,7 @@ class Syote:
                     if viite.get_viitekoodi()==viitekoodi:
                         viite.set_tag(tagi)
                         self.unsaved = True
+                        self.tallenna(tiedosto)
                         print("Tag: ",tagi," set for citation: ",viite.get_viitekoodi())
 
             elif inp == "bibtex":
@@ -315,7 +321,7 @@ class Syote:
 
                 match command:
                     case "":
-                        print("Available commands: types / new / list / delete / edit / exit / bibtex\n")
+                        print("Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n")
                     case "help":
                         print("Lists all available commands, (help [command]) prints specific commands info\n")
                     case "new":

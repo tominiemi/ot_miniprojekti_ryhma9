@@ -550,7 +550,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Available commands: types / new / list / delete / edit / exit / bibtex\n"
+            "Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n"
         )
 
 
