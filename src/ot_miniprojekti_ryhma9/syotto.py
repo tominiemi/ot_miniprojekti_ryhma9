@@ -279,15 +279,28 @@ class Syote:
                     muokattavat = viite.attributes
 
                 for key, value in muokattavat.items():
-                    if key == "author":
+                    # Muutetaan kirjoittaja- ja toimittajalistat tekstiksi
+                    if key in ("author", "editor") and isinstance(value, list):
                         value = ", ".join(value)
+
+                    # Ohitetaan tyhjät valinnaiset kentät massamuokkauksessa
+                    if (
+                        attribuutti is None
+                        and key in viite.optional
+                        and value in (None, "", [])
+                    ):
+                        continue
 
                     uusi_arvo = input(f"{key} [{value}]: ")
 
                     if uusi_arvo.strip():
-                        if key == "author":
-                            authors = [author.strip() for author in uusi_arvo.split(",")]
-                            viite.attributes[key] = authors
+                        if key in ("author", "editor"):
+                            henkilot = [
+                                h.strip()
+                                for h in uusi_arvo.split(",")
+                                if h.strip()
+                            ]
+                            viite.attributes[key] = henkilot
                         else:
                             viite.set_attribute(key, uusi_arvo)
 

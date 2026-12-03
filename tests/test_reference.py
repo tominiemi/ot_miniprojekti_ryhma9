@@ -29,10 +29,39 @@ class TestReference(unittest.TestCase):
         )
 
     def test_get_attributes(self):
-        self.testOlio.set_attribute("author","Pekka")
-        self.testOlio.set_attribute("title","Pekan stoori")
-        self.assertEqual(self.testOlio.get_attributes(),{"author":"Pekka","editor":None,"title":"Pekan stoori","publisher":None,"year":None})
+        test_schema = {
+            "bibtex": {
+                "book": {
+                    "required": [
+                        "title",
+                        ["author", "editor"],
+                        "publisher",
+                        "year"
+                    ]
+                }
+            }
+        }
 
+        with patch(
+            "ot_miniprojekti_ryhma9.reference.open",
+            mock_open(read_data=json.dumps(test_schema)),
+            create=True,
+        ):
+            viite = Reference("book")
+
+        viite.set_attribute("author", "Pekka")
+        viite.set_attribute("title", "Pekan stoori")
+
+        self.assertEqual(
+            viite.get_attributes(),
+            {
+                "title": "Pekan stoori",
+                "author": "Pekka",
+                "editor": None,
+                "publisher": None,
+                "year": None,
+            }
+        )
 
     def test_set_viitekoodi(self, viitekoodi = "Moikka211"):
         self.testOlio.set_viitekoodi(viitekoodi)
@@ -59,9 +88,23 @@ class TestReference(unittest.TestCase):
                 self.testOlio.set_attribute("ouwhdi", "awhdidh")
 
     def test_add_author_nostaa_virheen(self):
-            self.testOlio5 = Reference("misc")
-            with self.assertRaises(ValueError):
-                self.testOlio5.add_author("Pena")
+        test_schema = {
+            "bibtex": {
+                "misc": {
+                    "required": ["title"]
+                }
+            }
+        }
+
+        with patch(
+            "ot_miniprojekti_ryhma9.reference.open",
+            mock_open(read_data=json.dumps(test_schema)),
+            create=True,
+        ):
+            viite = Reference("misc")
+
+        with self.assertRaises(ValueError):
+            viite.add_author("Pena")
 
     def test_get_authors_sorted_toimii(self):
         self.testOlio.add_author("Aapinen Aapo")
@@ -135,7 +178,7 @@ def test_vaihtoehtoiset_kentat_lisataan_kaikki(make_reference):
 
     assert ref.attributes == {
         "title": None,
-        "author": [],
+        "author": None,
         "editor": None,
         "publisher": None,
         "year": None,

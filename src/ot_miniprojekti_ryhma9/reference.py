@@ -11,7 +11,7 @@ class Reference:
         self.viitekoodi = ""
         self.tagit = []
 
-        # Haetaan JSON-määrittely
+    # Haetaan JSON-määrittely
         json_path = Path(__file__).parent / "bibtex_types.json"
 
         with open(json_path, "r", encoding="utf-8") as file:
@@ -20,28 +20,30 @@ class Reference:
         definition = self.get_definition()
 
         self.required = definition["required"]
-        self.optional = definition["optional"]
+        self.optional = definition.get("optional", [])
 
+    # Alustetaan pakolliset attribuutit
         for field in self.required:
             if isinstance(field, list):
                 for alternative in field:
                     self.attributes[alternative] = None
+            elif field == "author":
+                self.attributes[field] = []
             else:
                 self.attributes[field] = None
 
-            
-
-# Alustetaan valinnaiset attribuutit
+    # Alustetaan valinnaiset attribuutit
         for field in self.optional:
             if isinstance(field, list):
                 for alternative in field:
                     self.attributes[alternative] = None
+            elif field == "author":
+                self.attributes[field] = []
             else:
                 self.attributes[field] = None
 
-        for field in ("author", "editor"):
-            if field in self.attributes:
-                self.attributes[field] = []
+# Alustetaan valinnaiset attribuutit
+       
 
 
 
@@ -102,14 +104,15 @@ class Reference:
     def get_viitekoodi(self):
         return self.viitekoodi
 
-    def add_author(self,author):
-        if "author" not in self.attributes:
-            raise ValueError("This reference type does not support authors")
-
-        self.attributes["author"].append(author)
+    
 
     def get_authors_sorted(self):
-        return sorted(self.attributes["author"])
+        authors = self.attributes.get("author")
+
+        if not authors:
+            return []
+
+        return sorted(authors)
 
     def set_tag(self, tag):
         if tag not in self.tagit:
@@ -117,7 +120,22 @@ class Reference:
 
     def get_tags(self):
         return self.tagit
+
+    
     def add_editor(self, editor):
         if "editor" not in self.attributes:
             raise ValueError("This reference type does not support editors")
+
+        if self.attributes["editor"] is None:
+            self.attributes["editor"] = []
+
         self.attributes["editor"].append(editor)
+ 
+    def add_author(self, author):
+        if "author" not in self.attributes:
+           raise ValueError("This reference type does not support authors")
+
+        if self.attributes["author"] is None:
+            self.attributes["author"] = []
+
+        self.attributes["author"].append(author)
