@@ -364,7 +364,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Available commands: types / new / list / delete / edit / exit / bibtex\n"
+            "Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n"
         )
 
 
@@ -416,7 +416,8 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Delete a citation by giving its index number"
+            "Delete a citation by delete, then selecting the correct index from the printed list\n"
+                        "or by delete [reference code]\n"
         )
 
 
@@ -483,7 +484,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Group citations by category by giving them a tag. (tag [code] [name] )"
+            "Group citations by category by giving them a tag. (tag [code] [name] )\n"
         )
 
 
@@ -496,7 +497,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "save current modifications"
+            "save current modifications\n"
         )
 
 
@@ -509,7 +510,7 @@ class TestSyote(unittest.TestCase):
                 self.s.kysy_syotetta(self.tiedosto)
 
         mock_print.assert_any_call(
-            "Try again, no such command found!"
+            "Try again, no such command found!\n"
         )
 
 

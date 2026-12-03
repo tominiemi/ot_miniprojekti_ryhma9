@@ -253,7 +253,7 @@ class Syote:
 
                 match command:
                     case "":
-                        print("Available commands: types / new / list / delete / edit / exit / bibtex\n")
+                        print("Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n")
                     case "help":
                         print("Lists all available commands, (help [command]) prints specific commands info\n")
                     case "new":
