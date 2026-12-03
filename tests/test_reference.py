@@ -283,5 +283,28 @@ def test_to_bibtex_sulkee_viitteen_aaltosulkeella(make_reference):
 
     assert result.endswith("}")
 
+def test_set_tag_lisaa_tagin(make_reference):
+    ref = make_reference("article")
 
-   
+    ref.set_tag("important")
+
+    assert ref.get_tags() == ["important"]
+
+
+def test_set_tag_ei_lisaa_samaa_tagia_useasti(make_reference):
+    ref = make_reference("article")
+
+    ref.set_tag("important")
+    ref.set_tag("important")
+
+    assert ref.get_tags() == ["important"]
+
+
+def test_set_tag_lisaa_useita_erilaisia_tageja(make_reference):
+    ref = make_reference("article")
+
+    ref.set_tag("important")
+    ref.set_tag("research")
+    ref.set_tag("python")
+
+    assert ref.get_tags() == ["important", "research", "python"]
