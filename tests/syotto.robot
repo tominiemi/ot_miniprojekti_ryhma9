@@ -61,3 +61,23 @@ Create Bibtex File From References
     Should Contain    ${sisalto}    year = {2008}
     [Teardown]    Remove File    viitteet.bib
 
+Add Tag To Reference
+    Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
+    Syote New    book    muumikirja    Jansson Tove    Mikael    Muumit Kouvolassa    Otava    2006
+    Syote List
+    Output Should Contain    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    Output Should Contain    muumikirja: Jansson Tove (2006). Muumit Kouvolassa. Otava.
+    Syote Tag    muumiartikkeli    muumit
+    Syote Tag    muumiartikkeli    tiede
+    Syote Tag    muumikirja    muumit
+    Syote List Tags
+    ${odotettu}=    Catenate    SEPARATOR=\n
+    ...    Citations tagged with${SPACE}${SPACE}muumit :
+    ...    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    ...    muumikirja: Jansson Tove (2006). Muumit Kouvolassa. Otava.
+    ...    ${EMPTY}
+    ...    Citations tagged with${SPACE}${SPACE}tiede :
+    ...    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    Output Should Contain    ${odotettu}
+
+# Sprintti 3

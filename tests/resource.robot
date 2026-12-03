@@ -13,7 +13,8 @@ Syote New
     Run Application
 
 Syote List
-    Input    list
+    [Arguments]    ${rajaus}=${EMPTY}
+    Input    list ${rajaus}
     Run Application
 
 Syote Edit All
@@ -48,4 +49,13 @@ Syote Help
 
 Syote Bibtex
     Input    bibtex
+    Run Application
+
+Syote Tag
+    [Arguments]    ${viitekoodi}    ${tagi}
+    Input    tag ${viitekoodi} ${tagi}
+    Run Application
+
+Syote List Tags
+    Input    list tags
     Run Application
