@@ -245,10 +245,15 @@ class Syote:
                 # Tallennetaan uusi viite
                 self.unsaved = True
                 self.viitteet.append(viite)
+                self.tallenna(tiedosto) 
                 print("Created new citation")
 
             elif inp.startswith("find"):
-                doi = inp.split()[1]
+                osat = inp.split()
+                if len(osat) == 1:
+                    print("Usage: find https://doi.org/10.1112/jlms/s2-7.4.709")
+                    continue
+                doi = osat[1]
                 response = get_citation(doi)
                 if response is None:
                     continue
@@ -266,6 +271,25 @@ class Syote:
                 self.viitteet.append(response)
                 self.unsaved = True
                 print("New citation added!")
+
+            elif inp.startswith("search"):
+                osat = inp.split(maxsplit=1)
+                etsittava = osat[1] if len(osat) > 1 else ""
+
+                if not etsittava:
+                    print("Usage: search [search term]")
+                    continue
+
+                loydetyt = self.search_viitteet(etsittava)
+
+                if loydetyt:
+                    print(f"Found {len(loydetyt)} citation(s):")
+                    self.list_obj.listaa(loydetyt)
+                else:
+                    print(f"No citations found containing '{etsittava}'.")
+
+
+           
 
             elif inp.startswith("delete"):
                 osat = inp.split(" ")
@@ -290,6 +314,8 @@ class Syote:
                                     print(v.viitekoodi, " deleted")
                                     self.viitteet.pop(ind)
                             self.unsaved = True
+                            self.tallenna(tiedosto)
+                            
                             print("---------------------------------------")
                         except ValueError:
                             print("No number given, or it was faulty, no citation was deleted")
@@ -301,6 +327,7 @@ class Syote:
                                 self.viitteet.pop(ind)
                                 self.unsaved = True
                                 poistettu = True
+                                self.tallenna(tiedosto)
                                 print(v.viitekoodi, " deleted")
 
                         if not poistettu:
@@ -371,6 +398,7 @@ class Syote:
                             viite.set_attribute(key, uusi_arvo)
 
                 self.unsaved = True
+                self.tallenna(tiedosto)
                 print("\nReference updated")
 
             elif inp.startswith("tag"):
@@ -384,6 +412,7 @@ class Syote:
                     if viite.get_viitekoodi()==viitekoodi:
                         viite.set_tag(tagi)
                         self.unsaved = True
+                        self.tallenna(tiedosto)
                         print("Tag: ",tagi," set for citation: ",viite.get_viitekoodi())
 
             elif inp == "bibtex":
@@ -396,7 +425,7 @@ class Syote:
 
                 match command:
                     case "":
-                        print("Available commands: types / new / list / delete / edit / exit / bibtex\n")
+                        print("Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n")
                     case "help":
                         print("Lists all available commands, (help [command]) prints specific commands info\n")
                     case "new":
