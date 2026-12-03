@@ -60,16 +60,15 @@ Syote List Tags
     Input    list tags
     Run Application
 
-Syote Find
+Syote DOI
     [Arguments]    ${doi}    ${viitekoodi}
-    Input    find ${doi}
+    Input    doi ${doi}
     Input    y
     Input    ${viitekoodi}
     Run Application
 
-Syote Find But Don't Add
+Syote DOI But Don't Add
     [Arguments]    ${doi}
-    Input    find
-    Input    ${doi}
+    Input    find ${doi}
     Input    n
     Run Application
