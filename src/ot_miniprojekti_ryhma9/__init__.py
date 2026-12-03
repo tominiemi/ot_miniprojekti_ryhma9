@@ -14,6 +14,7 @@ def main():
     "delete    - Delete a citation by index\n"
     "save      - Save current modifications\n"
     "exit      - Closes and shuts down the application,\n         all additions are automatically saved. \n \n")
+    "search    - Search [what you want to search], gives you list of citations that include your search term\n"
 
     s = Syote()
     s.lataa_viitteet()

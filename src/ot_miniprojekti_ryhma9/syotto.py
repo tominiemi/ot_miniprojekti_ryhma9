@@ -52,6 +52,26 @@ class Syote:
 
         return syote
 
+    def search_viitteet(self, haku):
+            haku = haku.lower()
+            loydetyt = []
+
+            for viite in self.viitteet:
+                if haku in viite.viitekoodi.lower() or haku in viite.entry_type.lower():
+                    loydetyt.append(viite)
+                    continue
+
+                for arvo in viite.attributes.values():
+
+                    if isinstance(arvo, list):
+                        arvo = " ".join(str(x) for x in arvo)
+
+                    if haku in str(arvo).lower():
+                        loydetyt.append(viite)
+                        break
+
+            return loydetyt
+
 
     def kysy_syotetta(self, tiedosto="viitteet.json"):
 
@@ -199,6 +219,25 @@ class Syote:
                 self.viitteet.append(response)
                 self.unsaved = True
                 print("New citation added!")
+
+            elif inp.startswith("search"):
+                osat = inp.split(maxsplit=1)
+                etsittava = osat[1] if len(osat) > 1 else ""
+
+                if not etsittava:
+                    print("Usage: search [search term]")
+                    continue
+
+                loydetyt = self.search_viitteet(etsittava)
+
+                if loydetyt:
+                    print(f"Found {len(loydetyt)} citation(s):")
+                    self.list_obj.listaa(loydetyt)
+                else:
+                    print(f"No citations found containing '{etsittava}'.")
+
+
+           
 
             elif inp.startswith("delete"):
                 osat = inp.split(" ")
