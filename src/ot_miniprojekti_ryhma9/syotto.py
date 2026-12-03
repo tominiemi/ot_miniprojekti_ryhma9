@@ -176,7 +176,7 @@ class Syote:
                 print("Created new citation")
 
             elif inp.startswith("find"):
-                doi = input("DOI: ")
+                doi = inp.split()[1]
                 response = get_citation(doi)
                 if response is None:
                     continue
