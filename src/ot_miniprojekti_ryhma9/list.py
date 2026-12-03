@@ -23,8 +23,9 @@ class List:
         tyyppi = viite.entry_type
 
         author = self.muotoile_henkilot(a.get("author"))
+        editor = self.muotoile_henkilot(a.get("editor"))
 
-        tekija = author
+        tekija = author or editor
         year = a.get("year", "")
         title = a.get("title", "")
 
@@ -98,7 +99,10 @@ class List:
     def listaa_yksi(self, olio):
         for key, value in olio.attributes.items():
 
-            if key == "author":
+            if value is None or value=="" or value==[]:
+                continue
+
+            if key in ("author","editor"):
                 value = self.muotoile_henkilot(value)
 
             print(key + ": " + str(value))
