@@ -248,10 +248,10 @@ class Syote:
                 self.tallenna(tiedosto) 
                 print("Created new citation")
 
-            elif inp.startswith("find"):
+            elif inp.startswith("doi"):
                 osat = inp.split()
                 if len(osat) == 1:
-                    print("Usage: find https://doi.org/10.1112/jlms/s2-7.4.709")
+                    print("Usage: doi https://doi.org/10.1112/jlms/s2-7.4.709")
                     continue
                 doi = osat[1]
                 response = get_citation(doi)
@@ -361,7 +361,7 @@ class Syote:
                     print(f"Attribute '{attribuutti}' not found")
                     continue
 
-                print(f"\nEdit reference:")
+                print("\nEdit reference:")
                 print(f"Code: '{viite.viitekoodi}'")
                 print(f"Type: {viite.entry_type}\n")
                 self.list_obj.listaa_yksi(viite)
@@ -447,6 +447,9 @@ class Syote:
                         print("Creates .bib file from current citations")
                     case "tag":
                         print("Group citations by category by giving them a tag. (tag [code] [name] )\n")
+                    case "doi":
+                        print("\nAdd citation by doi\n\nUsage: doi https://doi.org/10.1112/jlms/s2-7.4.709\n" \
+                        "or\ndoi 10.1112/jlms/s2-7.4.709\n")
                     case "save":
                         print("save current modifications\n")
                     case _:
