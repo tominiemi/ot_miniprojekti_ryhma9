@@ -3,12 +3,12 @@ Resource  resource.robot
 Library     OperatingSystem
 
 *** Test Cases ***
-Syote With Multiple Authors Alphabetically
+New Reference Lists Multiple Authors Alphabetically
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
 
-Syote Edit All Fields
+Edit Reference All Fields
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
@@ -16,7 +16,7 @@ Syote Edit All Fields
     Syote List
     Output Should Contain    Martin09: Antti, Pasi (2008). Clean Code. Prentice Hall.
 
-Syote Edit Single Field
+Edit Reference Single Field
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
@@ -25,14 +25,14 @@ Syote Edit Single Field
     Syote List
     Output Should Contain    Martin09: Martin, Robert (1923). Clean Code. Prentice Hall.
 
-Syote Delete Reference
+Delete Reference By Code
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
     Syote Delete    Martin09
     Output Should Contain    ${EMPTY}
 
-Syote Output Bibtex File
+Create Bibtex File From References
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
     Syote List
     Output Should Contain    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
