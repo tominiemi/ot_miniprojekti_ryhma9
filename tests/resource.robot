@@ -61,7 +61,15 @@ Syote List Tags
     Run Application
 
 Syote Find
-    [Arguments]    ${doi}    ${tallennetaan}=y
+    [Arguments]    ${doi}    ${viitekoodi}
     Input    find ${doi}
-    Input    ${tallennetaan}
+    Input    y
+    Input    ${viitekoodi}
+    Run Application
+
+Syote Find But Don't Add
+    [Arguments]    ${doi}
+    Input    find
+    Input    ${doi}
+    Input    n
     Run Application

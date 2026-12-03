@@ -84,14 +84,15 @@ Add Tag To Reference
 # Sprintti 3
 
 Find Reference By DOI
-    Syote Find    10.5334/dsj-2017-040    n
-    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
+    Syote Find    https://doi.org/10.5334/dsj-2017-040    hienoartikkeli
+    Syote List
+    Output Should Contain    hienoartikkeli: Erickson John S., Lannom Laurence W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
+    
+Find Reference By DOI Without Adding
+    Syote Find But Don't Add   10.5334/dsj-2017-040
+    Output Should Contain    Erickson John S., Lannom Laurence W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal
     Syote List
     Output Should Contain    ${EMPTY}
-    Syote Find    https://doi.org/10.5334/dsj-2017-040
-    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
-    Syote List
-    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
 
 Filter References By Attribute Value
     Syote New    book    Martin09    Robert, Martin    Kalle    Clean Code    Prentice Hall    2008
@@ -99,7 +100,7 @@ Filter References By Attribute Value
     Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
     Syote List    type:book
     ${odotettu}=    Catenate    SEPARATOR=\n
-    ...    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
+    ...    Martin09: Martin, Robert (2008). Clean Code. Prentice Hall.
     ...    muumikirja: Jansson Tove (2006). Muumit Kouvolassa. Otava.
     Output Should Contain    ${odotettu}
     Syote List    type:article
