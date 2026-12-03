@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from ot_miniprojekti_ryhma9.list import List
 from ot_miniprojekti_ryhma9.reference import Reference
+from ot_miniprojekti_ryhma9.doi import get_citation
 
 class Syote:
 
@@ -9,6 +10,7 @@ class Syote:
         self.list_obj = List()
         self.viitteet = []
         self.unsaved = False
+        
 
     def tallenna(self, tiedosto="viitteet.json"):
         data = {
@@ -50,7 +52,7 @@ class Syote:
 
         return syote
 
-    
+
     def kysy_syotetta(self, tiedosto="viitteet.json"):
 
         inp = ""
@@ -60,7 +62,7 @@ class Syote:
             if inp.startswith("list") :
                 osat = inp.split()
                 command = osat[1] if len(osat) > 1 else ""
-                
+
                 match command:
                     case "":
                         self.list_obj.listaa(self.viitteet)
@@ -70,7 +72,7 @@ class Syote:
                         print("---------------------------------------")
             elif inp.startswith("new"):
                 cancelled = False 
-                
+
                 osat = inp.split(" ")
                 tyyppi = osat[1] if len(osat) > 1 else ""
 
@@ -83,18 +85,18 @@ class Syote:
                 except ValueError as e:
                     print(f"Virhe: {e}")
                     continue
-                
-                samaKoodi = True
-                while samaKoodi:
-                    samaKoodi = False
+
+                sama_koodi = True
+                while sama_koodi:
+                    sama_koodi = False
                     inp_viite = self.onko_cancel("Reference code for your citation: ")
                     if inp_viite is None:
                         break
-                    
+
                     for v in self.viitteet:
                         if v.viitekoodi == inp_viite:
-                            samaKoodi = True
-                    if samaKoodi:
+                            sama_koodi = True
+                    if sama_koodi:
                         print("Viitekoodi löytyy jo!")
                         continue
                 if inp_viite is None:
@@ -102,7 +104,6 @@ class Syote:
                     continue
                 viite.set_viitekoodi(inp_viite)
 
-                
 
                 for i in viite.attributes:
                     if i == "author":
@@ -110,14 +111,14 @@ class Syote:
                         if syote is None:
                             cancelled = True
                             break
-                      
+
                         authors = syote.split(",")
                         for author in authors:
                             author=author.strip()
                             if author:
                                 viite.add_author(author)
                     else:
-                    
+
                         syote = self.onko_cancel(i + ": ")
                         if syote is None:
                             cancelled = True
@@ -130,7 +131,27 @@ class Syote:
                 self.unsaved = True
                 self.viitteet.append(viite) 
                 print("Created new citation")
-           
+
+            elif inp.startswith("find"):
+                doi = input("DOI: ")
+                response = get_citation(doi)
+                if response is None:
+                    continue
+
+                while True:
+                    koodi = self.onko_cancel("Reference code for your citation: ")
+                    if koodi is None:
+                        break
+                    if any(v.viitekoodi == koodi for v in self.viitteet):
+                        print("Viitekoodi löytyy jo!")
+                        continue
+                    break
+
+                response.set_viitekoodi(koodi)
+                self.viitteet.append(response)
+                self.unsaved = True
+                print("New citation added!")
+
             elif inp.startswith("delete"):
                 osat = inp.split(" ")
                 poistettava = osat[1] if len(osat) > 1 else ""
@@ -141,16 +162,16 @@ class Syote:
                         for ind, v in enumerate(self.viitteet):
                             print(ind+1, ":", v.viitekoodi)
                         try:
-                        
-                            delInp = int(input("Number: "))
-                            if delInp == 0:
+
+                            del_inp = int(input("Number: "))
+                            if del_inp == 0:
                                 continue
-                            if delInp > len(self.viitteet) or delInp < 0:
+                            if del_inp > len(self.viitteet) or del_inp < 0:
                                 print("Index not found :(")
                                 continue
 
                             for ind, v in enumerate(self.viitteet):
-                                if delInp == ind+1:
+                                if del_inp == ind+1:
                                     print(v.viitekoodi, " deleted")
                                     self.viitteet.pop(ind)
                             self.unsaved = True
