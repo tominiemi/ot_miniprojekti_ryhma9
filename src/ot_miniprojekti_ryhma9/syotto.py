@@ -61,13 +61,56 @@ class Syote:
                 osat = inp.split()
                 command = osat[1] if len(osat) > 1 else ""
                 
-                match command:
-                    case "":
+                if command == "":
+                    if self.viitteet:
                         self.list_obj.listaa(self.viitteet)
-                    case "tags":
-                        print("---------------------------------------")
-                        self.list_obj.listaa_tagit(self.viitteet)
-                        print("---------------------------------------")
+                    else:
+                        print("No citations available.")
+
+                elif command == "tags":
+                    print("---------------------------------------")
+                    self.list_obj.listaa_tagit(self.viitteet)
+                    print("---------------------------------------")
+
+                elif ":" in command:
+                    attribuutti, hakusana = command.split(":", 1)
+
+                    if not attribuutti or not hakusana:
+                        print("Usage: list [attribute]:[search term]")
+                        continue
+
+                    attribuutti = attribuutti.lower()
+                    hakusana = hakusana.lower()
+
+                    loydetyt = []
+
+                    for viite in self.viitteet:
+
+                        if attribuutti == "type":
+                            arvo = viite.entry_type
+
+                        elif attribuutti in viite.attributes:
+                            arvo = viite.attributes[attribuutti]
+
+                        else:
+                            continue
+
+                        if isinstance(arvo, list):
+                            arvo = " ".join(str(x) for x in arvo)
+                        else:
+                            arvo = str(arvo)
+
+                        if hakusana in arvo.lower():
+                            loydetyt.append(viite)
+                    
+                    if loydetyt:
+                        print(f"Found {len(loydetyt)} citation(s):")
+                        self.list_obj.listaa(loydetyt)
+                    else:
+                        print(f"No citations found with {attribuutti}:{hakusana}")
+                
+                else: 
+                    print("Unknown list command. Try 'list' or 'list attribute:value'.")
             elif inp.startswith("new"):
                 cancelled = False 
                 
