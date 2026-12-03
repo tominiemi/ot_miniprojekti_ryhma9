@@ -59,3 +59,9 @@ Syote Tag
 Syote List Tags
     Input    list tags
     Run Application
+
+Syote Find
+    [Arguments]    ${doi}    ${tallennetaan}=y
+    Input    find ${doi}
+    Input    ${tallennetaan}
+    Run Application

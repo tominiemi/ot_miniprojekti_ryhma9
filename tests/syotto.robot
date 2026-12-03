@@ -80,4 +80,15 @@ Add Tag To Reference
     ...    muumiartikkeli: Johannes Petri, Suvinen Milla (2011). Muumien lumoisuus. Medicine & Health.
     Output Should Contain    ${odotettu}
 
+
 # Sprintti 3
+
+Find Reference By DOI
+    Syote Find    10.5334/dsj-2017-040    n
+    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
+    Syote List
+    Output Should Contain    ${EMPTY}
+    Syote Find    https://doi.org/10.5334/dsj-2017-040
+    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
+    Syote List
+    Output Should Contain    Erickson, J. S., & Lannom, L. W. (2017). In Memoriam: Dr. Norman Paskin, Founding Director, International DOI Foundation Visionary Pioneer of Reference Linking, Metadata and Persistent Identifier Infrastructure. Data Science Journal.
