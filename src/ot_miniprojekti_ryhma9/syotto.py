@@ -62,14 +62,57 @@ class Syote:
             if inp.startswith("list") :
                 osat = inp.split()
                 command = osat[1] if len(osat) > 1 else ""
-
-                match command:
-                    case "":
+                
+                if command == "":
+                    if self.viitteet:
                         self.list_obj.listaa(self.viitteet)
-                    case "tags":
-                        print("---------------------------------------")
-                        self.list_obj.listaa_tagit(self.viitteet)
-                        print("---------------------------------------")
+                    else:
+                        print("No citations available.")
+
+                elif command == "tags":
+                    print("---------------------------------------")
+                    self.list_obj.listaa_tagit(self.viitteet)
+                    print("---------------------------------------")
+
+                elif ":" in command:
+                    attribuutti, hakusana = command.split(":", 1)
+
+                    if not attribuutti or not hakusana:
+                        print("Usage: list [attribute]:[search term]")
+                        continue
+
+                    attribuutti = attribuutti.lower()
+                    hakusana = hakusana.lower()
+
+                    loydetyt = []
+
+                    for viite in self.viitteet:
+
+                        if attribuutti == "type":
+                            arvo = viite.entry_type
+
+                        elif attribuutti in viite.attributes:
+                            arvo = viite.attributes[attribuutti]
+
+                        else:
+                            continue
+
+                        if isinstance(arvo, list):
+                            arvo = " ".join(str(x) for x in arvo)
+                        else:
+                            arvo = str(arvo)
+
+                        if hakusana in arvo.lower():
+                            loydetyt.append(viite)
+                    
+                    if loydetyt:
+                        print(f"Found {len(loydetyt)} citation(s):")
+                        self.list_obj.listaa(loydetyt)
+                    else:
+                        print(f"No citations found with {attribuutti}:{hakusana}")
+                
+                else: 
+                    print("Unknown list command. Try 'list' or 'list attribute:value'.")
             elif inp.startswith("new"):
                 cancelled = False 
 
@@ -276,7 +319,8 @@ class Syote:
                     case "list":
                         print("Gives list of all existing citations\nlist tags lists tags and citations tagged with them")
                     case "delete":
-                        print("Delete a citation by giving its index number")
+                        print("Delete a citation by delete, then selecting the correct index from the printed list\n"
+                        "or by delete [reference code]\n")
                     case "edit":
                         print("Edit an existing citation (edit [Reference code])\n" \
                         "Asks for info again, type updated info, press enter to move next\n" \
@@ -288,11 +332,11 @@ class Syote:
                     case "bibtex":
                         print("Creates .bib file from current citations")
                     case "tag":
-                        print("Group citations by category by giving them a tag. (tag [code] [name] )")
+                        print("Group citations by category by giving them a tag. (tag [code] [name] )\n")
                     case "save":
-                        print("save current modifications")
+                        print("save current modifications\n")
                     case _:
-                        print("Try again, no such command found!")
+                        print("Try again, no such command found!\n")
 
             elif inp == "save":
                 self.tallenna(tiedosto)
