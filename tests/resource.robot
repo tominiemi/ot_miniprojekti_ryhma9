@@ -13,7 +13,8 @@ Syote New
     Run Application
 
 Syote List
-    Input    list
+    [Arguments]    ${rajaus}=${EMPTY}
+    Input    list ${rajaus}
     Run Application
 
 Syote Edit All
@@ -30,9 +31,15 @@ Syote Edit Single
     Input    ${uusiarvo}
     Run Application
 
-Syote Delete
+Syote Delete With Ref
     [Arguments]    ${viitekoodi}
     Input    delete ${viitekoodi}
+    Run Application
+
+Syote Delete With Index
+    [Arguments]    ${index}
+    Input    delete
+    Input    ${index}
     Run Application
 
 Syote Help
@@ -42,4 +49,26 @@ Syote Help
 
 Syote Bibtex
     Input    bibtex
+    Run Application
+
+Syote Tag
+    [Arguments]    ${viitekoodi}    ${tagi}
+    Input    tag ${viitekoodi} ${tagi}
+    Run Application
+
+Syote List Tags
+    Input    list tags
+    Run Application
+
+Syote DOI
+    [Arguments]    ${doi}    ${viitekoodi}
+    Input    doi ${doi}
+    Input    y
+    Input    ${viitekoodi}
+    Run Application
+
+Syote DOI But Don't Add
+    [Arguments]    ${doi}
+    Input    doi ${doi}
+    Input    n
     Run Application
