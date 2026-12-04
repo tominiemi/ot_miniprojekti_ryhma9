@@ -1,6 +1,7 @@
 # pylint: disable=invalid-name,consider-using-with
 import io
 import os
+import re
 import tempfile
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -10,6 +11,9 @@ from robot.api import logger
 
 from ot_miniprojekti_ryhma9.syotto import Syote
 
+# Muokkauksen kysymys on muotoa "title [Clean Code]: "
+EDIT_PROMPT = re.compile(r"^(\w+) \[.*\]: $", re.DOTALL)
+
 
 class AppLibrary:
     def __init__(self):
@@ -18,6 +22,7 @@ class AppLibrary:
         self._syote = Syote()
         self._inputs = []
         self._optional = {}
+        self._edits = {}
         self._queue = []
         self._prompts = []
         self._output = ""
@@ -30,11 +35,18 @@ class AppLibrary:
         """Sets the answer for an optional field prompt, e.g. volume."""
         self._optional[field] = value
 
+    def input_edit(self, field, value):
+        """Sets the new value for one field in an edit; other fields stay unchanged."""
+        self._edits[field] = value
+
     def _fake_input(self, prompt=""):
         self._prompts.append(prompt)
         if "(optional" in prompt:
             field = prompt.split(" (optional")[0]
             return self._optional.get(field, "")
+        edit_match = EDIT_PROMPT.match(prompt)
+        if edit_match:
+            return self._edits.get(edit_match.group(1), "")
         if not self._queue:
             raise AssertionError(
                 f"App asked for more input than given. Prompts so far: {self._prompts}"
@@ -42,7 +54,7 @@ class AppLibrary:
         return self._queue.pop(0)
 
     def run_application(self):
-        self._queue = [*self._inputs, "exit", "n"]
+        self._queue = [*self._inputs, "exit"]
         self._prompts = []
         puskuri = io.StringIO()
         vanha_hakemisto = os.getcwd()
@@ -56,6 +68,7 @@ class AppLibrary:
         self._output = puskuri.getvalue()
         self._inputs = []
         self._optional = {}
+        self._edits = {}
 
     def output_should_contain(self, value):
         if value not in self._output:

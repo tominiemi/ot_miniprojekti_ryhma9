@@ -17,21 +17,20 @@ List Is Empty Without References
     Syote List
     Output Should Contain    No citations available.
 
-Edit Reference All Fields
+Edit Reference Changes Only Given Fields
     Add Clean Code Book
     Syote List
     Output Should Contain    ${MARTIN_LINE}
-    #Edit Author Only    Martin09    Pasi, Antti
-    Syote Edit All    Martin09    Antti, Pasi    Clean Code 2    ${EMPTY}    1924    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}
-    Syote List
-    Output Should Contain    Martin09: Antti, Pasi (1924). Clean Code 2. Prentice Hall.
-
-Edit Reference Single Field
-    Add Clean Code Book
-    Syote Edit Single    Martin09    year    1923
+    Syote Edit Fields    Martin09    title=Clean Code 2nd Edition
     Output Should Contain    Reference updated
     Syote List
-    Output Should Contain    Martin09: Martin, Robert (1923). Clean Code. Prentice Hall.
+    Output Should Contain    Martin09: Martin, Robert (2008). Clean Code 2nd Edition. Prentice Hall.
+
+Edit Reference Multiple Fields
+    Add Clean Code Book
+    Syote List
+    Syote Edit Fields    Martin09    author=Pasi, Jaakko    year=1924    title=Clean Code 3rd Edition    publisher=Otava
+    Output Should Contain    Martin09: Jaakko, Pasi (1924). Clean Code 3rd Edition. Otava.
 
 Edit Unknown Reference Code
     Syote Edit All    EI_OLE

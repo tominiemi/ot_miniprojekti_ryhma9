@@ -98,3 +98,13 @@ Add Muumikirja
 
 Add Muumiartikkeli
     Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
+
+Syote Edit Fields
+    [Documentation]    Edits only the given fields, e.g. title=New title.
+    ...    Every other field prompt is answered with an empty value (keep as is).
+    [Arguments]    ${viitekoodi}    &{kentat}
+    FOR    ${kentta}    ${arvo}    IN    &{kentat}
+        Input Edit    ${kentta}    ${arvo}
+    END
+    Input    edit ${viitekoodi}
+    Run Application
