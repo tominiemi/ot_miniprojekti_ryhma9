@@ -21,9 +21,10 @@ Edit Reference All Fields
     Add Clean Code Book
     Syote List
     Output Should Contain    ${MARTIN_LINE}
-    Edit Author Only    Martin09    Pasi, Antti
+    #Edit Author Only    Martin09    Pasi, Antti
+    Syote Edit All    Martin09    Antti, Pasi    Clean Code 2    ${EMPTY}    1924    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}
     Syote List
-    Output Should Contain    Martin09: Antti, Pasi (2008). Clean Code. Prentice Hall.
+    Output Should Contain    Martin09: Antti, Pasi (1924). Clean Code 2. Prentice Hall.
 
 Edit Reference Single Field
     Add Clean Code Book
@@ -65,14 +66,14 @@ Delete Unknown Reference Code
 
 New Reference With Unknown Type Is Rejected
     Syote New Type Only    invalid
-    Output Should Contain    Virhe: Tuntematon BibTeX tyyppi: invalid
+    Output Should Contain    Error: Unknown BibTeX type: invalid
     Syote List
     Output Should Contain    No citations available.
 
 New Reference With Duplicate Code Is Rejected
     Add Clean Code Book
     Syote New    book    Martin09    Martin10    author    Meikalainen, Matti    Toinen Kirja    Otava    2010
-    Output Should Contain    Viitekoodi löytyy jo!
+    Output Should Contain    Reference code already exists!
     Syote List
     Output Should Contain    ${MARTIN_LINE}
     Output Should Contain    Martin10:

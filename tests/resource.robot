@@ -98,9 +98,3 @@ Add Muumikirja
 
 Add Muumiartikkeli
     Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
-
-Edit Author Only
-    [Documentation]    Changes only the author. The four empty answers keep
-    ...    the other fields (editor, title, publisher, year) unchanged.
-    [Arguments]    ${viitekoodi}    ${authors}
-    Syote Edit All    ${viitekoodi}    ${authors}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}
