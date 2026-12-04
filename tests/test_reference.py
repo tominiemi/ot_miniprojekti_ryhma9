@@ -270,7 +270,7 @@ def test_oikea_json_tiedosto_ladataan_polusta():
 # --- get_definition ---
 
 def test_tuntematon_tyyppi_aiheuttaa_virheen(make_reference):
-    with pytest.raises(ValueError, match="Unknown BibTex type: foo"):
+    with pytest.raises(ValueError, match="Unknown BibTeX type: foo"):
         make_reference("foo")
 
 
