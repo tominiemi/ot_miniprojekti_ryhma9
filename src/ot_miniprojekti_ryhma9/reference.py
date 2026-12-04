@@ -78,7 +78,7 @@ class Reference:
     def get_definition(self):
         if self.entry_type not in self.schema["bibtex"]:
             raise ValueError(
-                f"Tuntematon BibTeX tyyppi: {self.entry_type}"
+                f"Unknown BibTex type: {self.entry_type}"
             )
 
         definition = self.schema["bibtex"][self.entry_type]

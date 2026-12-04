@@ -9,11 +9,12 @@ def main():
     "list tags - Lists tagged citations\n" \
     "types     - Gives a list of the available types of citations\n"
     "new       - Start adding a new citation (new TYPE)\n" \
+    "tag       - Add tag for citation\n" \
     "edit      - Edit an existing citaton (edit [reference code])\n"
     "bibtex    - Create .bib file from current citations \n" \
     "delete    - Delete a citation by index\n"
-    "doi      - Add new citation by doi code\n"
-    "save      - Save current modifications\n"
+    "doi       - Add new citation by doi code\n"
+    "search    - Search current citations by patterns\n"
     "exit      - Closes and shuts down the application,\n         all additions are automatically saved. \n \n")
     "search    - Search [what you want to search], gives you list of citations that include your search term\n"
 
