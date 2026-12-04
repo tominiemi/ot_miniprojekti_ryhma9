@@ -369,6 +369,11 @@ class TestSyote(unittest.TestCase):
             "",
             "",
             "",
+            "",
+            "",
+            "",
+            "",
+            "",
             "exit",
             "y"
         ]):

@@ -394,28 +394,15 @@ class Syote:
 
                 for key, value in muokattavat.items():
                     # Ohitetaan vaihtoehtoinen kenttä, jos toinen vaihtoehto on jo valittu
-                    ohita = False
 
-                    for kentta in viite.required + viite.optional:
-                        if isinstance(kentta, list) and key in kentta:
-                            toinen_valittu = any(
-                                viite.attributes.get(vaihtoehto)
-                                for vaihtoehto in kentta
-                                    if vaihtoehto != key
-                            )
-
-                            if toinen_valittu:
-                                ohita = True
-
-                    if ohita:
-                        continue
+                    
                     # Muutetaan kirjoittaja- ja toimittajalistat tekstiksi
                     if key in ("author", "editor") and isinstance(value, list):
                         value = ", ".join(value)
 
                     # Ohitetaan tyhjät valinnaiset kentät massamuokkauksessa
                     
-                        continue
+                        
 
                     uusi_arvo = input(f"{key} [{value}]: ")
 
