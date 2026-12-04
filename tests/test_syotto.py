@@ -868,6 +868,18 @@ class TestSyote(unittest.TestCase):
             "save current modifications\n"
         )
 
+    def test_help_doi(self):
+        with patch("builtins.input", side_effect=[
+            "help doi",
+            "exit"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        mock_print.assert_any_call(
+            "\nAdd citation by doi\n\nUsage: doi https://doi.org/10.1112/jlms/s2-7.4.709\n"
+            "or\ndoi 10.1112/jlms/s2-7.4.709\n"
+        )
 
     def test_help_unknown_command(self):
         with patch("builtins.input", side_effect=[
@@ -1018,5 +1030,76 @@ class TestSyote(unittest.TestCase):
 
         self.assertIsNone(tulos)
 
+    def test_search_by_reference_code(self):
+        viite = Reference("article")
+        viite.set_viitekoodi("ABC123")
+        self.s.viitteet.append(viite)
+
+        tulos = self.s.search_viitteet("abc")
+
+        self.assertEqual(len(tulos), 1)
+        self.assertEqual(tulos[0].viitekoodi, "ABC123")
+
+    def test_search_by_entry_type(self):
+        viite = Reference("article")
+        viite.set_viitekoodi("ABC123")
+        self.s.viitteet.append(viite)
+
+        tulos = self.s.search_viitteet("art")
+
+        self.assertEqual(len(tulos), 1)
+        self.assertEqual(tulos[0].entry_type, "article")
+
+    def test_search_by_attribute(self):
+        viite = Reference("article")
+        viite.set_viitekoodi("ABC123")
+        viite.set_attribute("title", "Python ohjelmointi")
+        self.s.viitteet.append(viite)
+
+        tulos = self.s.search_viitteet("python")
+
+        self.assertEqual(len(tulos), 1)
+        self.assertEqual(tulos[0].viitekoodi, "ABC123")
+
+    def test_search_by_author_list(self):
+        viite = Reference("article")
+        viite.set_viitekoodi("ABC123")
+        viite.add_author("John Smith")
+        viite.add_author("Jane Doe")
+        self.s.viitteet.append(viite)
+
+        tulos = self.s.search_viitteet("jane")
+
+        self.assertEqual(len(tulos), 1)
+        self.assertEqual(tulos[0].viitekoodi, "ABC123")
+
+    def test_search_no_results(self):
+        viite = Reference("article")
+        viite.set_viitekoodi("ABC123")
+        viite.set_attribute("title", "Python Programming")
+        self.s.viitteet.append(viite)
+
+        tulos = self.s.search_viitteet("Java")
+
+        self.assertEqual(tulos, [])
+
+    def test_search_multiple_results(self):
+        viite1 = Reference("article")
+        viite1.set_viitekoodi("ABC123")
+        viite1.set_attribute("title", "Python Basics")
+
+        viite2 = Reference("book")
+        viite2.set_viitekoodi("DEF456")
+        viite2.set_attribute("title", "Advanced Python")
+
+        viite3 = Reference("article")
+        viite3.set_viitekoodi("GHI789")
+        viite3.set_attribute("title", "Java Basics")
+
+        self.s.viitteet.extend([viite1, viite2, viite3])
+
+        tulos = self.s.search_viitteet("python")
+
+        self.assertEqual(len(tulos), 2)
 if __name__ == "__main__":
     unittest.main()
