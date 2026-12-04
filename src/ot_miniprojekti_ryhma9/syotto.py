@@ -51,6 +51,26 @@ class Syote:
 
         return syote
 
+    def search_viitteet(self, haku):
+            haku = haku.lower()
+            loydetyt = []
+
+            for viite in self.viitteet:
+                if haku in viite.viitekoodi.lower() or haku in viite.entry_type.lower():
+                    loydetyt.append(viite)
+                    continue
+
+                for arvo in viite.attributes.values():
+
+                    if isinstance(arvo, list):
+                        arvo = " ".join(str(x) for x in arvo)
+
+                    if haku in str(arvo).lower():
+                        loydetyt.append(viite)
+                        break
+
+            return loydetyt
+
     def kysy_syotetta(self, tiedosto="viitteet.json"):
         inp = ""
         while inp != "exit":
