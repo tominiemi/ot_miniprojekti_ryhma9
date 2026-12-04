@@ -29,6 +29,35 @@ class TestReference(unittest.TestCase):
             "Pekka"
         )
 
+    def test_to_bibtex_ohittaa_none_arvon(self):
+        reference = Reference("article")
+        reference.attributes["title"] = "Test title"
+        reference.attributes["journal"] = None
+
+        result = reference.to_bibtex()
+
+        self.assertNotIn("journal", result)
+
+    def test_add_editor_initializes_none_list(self):
+        reference = Reference("book")
+
+        reference.attributes["editor"] = None
+
+        reference.add_editor("Doe, John")
+
+        self.assertEqual(reference.attributes["editor"], ["Doe, John"])
+
+    def test_to_bibtex_ohittaa_tyhan_merkkijonon_ja_listan(self):
+        reference = Reference("article")
+        reference.attributes["title"] = "Test title"
+        reference.attributes["journal"] = ""
+        reference.attributes["year"] = []
+
+        result = reference.to_bibtex()
+
+        self.assertNotIn("journal", result)
+        self.assertNotIn("year", result)
+
     def test_add_editor_lisaa_editorin(self):
         self.testOlio.add_editor("Matti Meikäläinen")
 
