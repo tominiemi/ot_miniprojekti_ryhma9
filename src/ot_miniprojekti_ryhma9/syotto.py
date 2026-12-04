@@ -141,7 +141,7 @@ class Syote:
                         if v.viitekoodi == inp_viite:
                             sama_koodi = True
                     if sama_koodi:
-                        print("Viitekoodi löytyy jo!")
+                        print("Reference code already exists!")
                         continue
                 if inp_viite is None:
                     print("Cancelled creating a new citation\n")

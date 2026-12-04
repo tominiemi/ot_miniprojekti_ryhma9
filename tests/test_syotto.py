@@ -112,13 +112,18 @@ class TestSyote(unittest.TestCase):
             "Foo",
             "Journal",
             "2025",
+            "",
+            "",
+            "",
+            "",
+            "",
             "exit",
             "n"
         ]):
             with patch("builtins.print") as mock_print:
                 self.s.kysy_syotetta(self.tiedosto)
 
-        mock_print.assert_any_call("Viitekoodi löytyy jo!")
+        mock_print.assert_any_call("Reference code already exists!")
         self.assertEqual(len(self.s.viitteet), 2)
         self.assertEqual(self.s.viitteet[1].viitekoodi, "DEF456")
 
