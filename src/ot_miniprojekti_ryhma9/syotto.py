@@ -5,7 +5,6 @@ from ot_miniprojekti_ryhma9.reference import Reference
 from ot_miniprojekti_ryhma9.doi import get_citation
 
 class Syote:
-
     def __init__(self):
         self.list_obj = List()
         self.viitteet = []
@@ -52,34 +51,12 @@ class Syote:
 
         return syote
 
-    def search_viitteet(self, haku):
-            haku = haku.lower()
-            loydetyt = []
-
-            for viite in self.viitteet:
-                if haku in viite.viitekoodi.lower() or haku in viite.entry_type.lower():
-                    loydetyt.append(viite)
-                    continue
-
-                for arvo in viite.attributes.values():
-
-                    if isinstance(arvo, list):
-                        arvo = " ".join(str(x) for x in arvo)
-
-                    if haku in str(arvo).lower():
-                        loydetyt.append(viite)
-                        break
-
-            return loydetyt
-
-
     def kysy_syotetta(self, tiedosto="viitteet.json"):
-
         inp = ""
         while inp != "exit":
             inp = input("Give input: ").strip()
 
-            if inp.startswith("list") :
+            if inp.startswith("list"):
                 osat = inp.split()
                 command = osat[1] if len(osat) > 1 else ""
                 
@@ -140,9 +117,13 @@ class Syote:
                 tyyppi = osat[1] if len(osat) > 1 else ""
 
                 if tyyppi == "":
-                        tyyppi = self.onko_cancel("Type cancel to cancel adding new citation\nChoose type for new citation (E.g inproceedings / article / book): ")
-                        if tyyppi is None:
-                            continue
+                    tyyppi = self.onko_cancel(
+                        "Type cancel to cancel adding new citation\n"
+                        "Choose type for new citation "
+                        "(E.g inproceedings / article / book): "
+                    )
+                    if tyyppi is None:
+                        continue
                 try:
                     viite = Reference(tyyppi)
                 except ValueError as e:
@@ -160,45 +141,117 @@ class Syote:
                         if v.viitekoodi == inp_viite:
                             sama_koodi = True
                     if sama_koodi:
-                        print("Viitekoodi löytyy jo!")
+                        print("Reference code already exists!")
                         continue
                 if inp_viite is None:
                     print("Cancelled creating a new citation\n")
                     continue
                 viite.set_viitekoodi(inp_viite)
 
+                # Kysytään pakolliset attribuutit
+                for i in viite.required:
 
-                for i in viite.attributes:
-                    if i == "author":
-                        syote = self.onko_cancel("Enter author(s) Last name First name, separated by comma:")
+                    if isinstance(i, list):
+                        vaihtoehdot = " / ".join(i)
+                        print(f"Choose one of the following: {vaihtoehdot}")
+
+                        while True:
+                            valinta = self.onko_cancel("Field: ")
+
+                            if valinta is None:
+                                cancelled = True
+                                break
+
+                            if valinta in i:
+                                break
+
+                            print("Invalid field. Choose:", vaihtoehdot)
+
+                        if cancelled:
+                            break
+
+                        if valinta in ("author","editor"):
+                            syote = self.onko_cancel(
+                            f"Enter {valinta}(s) Last name First name, separated by comma: "
+                            )
+
+                            if syote is None:
+                                cancelled = True
+                                break
+
+                            henkilot = syote.split(",")
+                            for henkilo in henkilot:
+                                henkilo = henkilo.strip()
+                                if henkilo:
+                                    if valinta =="author":
+                                        viite.add_author(henkilo)
+                                    else:
+                                        viite.add_editor(henkilo)
+
+                        else:
+                            syote = self.onko_cancel(f"{valinta}: ")
+
+                            if syote is None:
+                                cancelled = True
+                                break
+
+                            viite.set_attribute(valinta, syote)
+
+                    elif i == "author":
+                        syote = self.onko_cancel(
+                            "Enter author(s) Last name First name, separated by comma: "
+                        )
+
                         if syote is None:
                             cancelled = True
                             break
 
                         authors = syote.split(",")
                         for author in authors:
-                            author=author.strip()
+                            author = author.strip()
                             if author:
                                 viite.add_author(author)
+
                     else:
 
                         syote = self.onko_cancel(i + ": ")
+
                         if syote is None:
                             cancelled = True
                             break
 
+                        viite.set_attribute(i, syote)        
+
+                          
+                if cancelled:
+                    print("Cancelled creating a new citation\n")
+                    continue 
+                for i in viite.optional:
+                    syote = self.onko_cancel(
+                    f"{i} (optional, press Enter to skip, or type cancel): "
+                    )
+
+                    if syote is None:
+                        cancelled = True
+                        break
+
+                    if syote:
                         viite.set_attribute(i, syote)
+
                 if cancelled:
                     print("Cancelled creating a new citation\n")
                     continue
+
+                # Tallennetaan uusi viite
                 self.unsaved = True
-                self.viitteet.append(viite) 
+                self.viitteet.append(viite)
+                self.tallenna(tiedosto) 
                 print("Created new citation")
 
-            elif inp.startswith("find"):
+            elif inp.startswith("doi"):
                 osat = inp.split()
                 if len(osat) == 1:
-                    print("Usage: find https://doi.org/10.1112/jlms/s2-7.4.709")
+                    print("Usage: doi https://doi.org/10.1112/jlms/s2-7.4.709")
                     continue
                 doi = osat[1]
                 response = get_citation(doi)
@@ -261,6 +314,8 @@ class Syote:
                                     print(v.viitekoodi, " deleted")
                                     self.viitteet.pop(ind)
                             self.unsaved = True
+                            self.tallenna(tiedosto)
+                            
                             print("---------------------------------------")
                         except ValueError:
                             print("No number given, or it was faulty, no citation was deleted")
@@ -272,6 +327,7 @@ class Syote:
                                 self.viitteet.pop(ind)
                                 self.unsaved = True
                                 poistettu = True
+                                self.tallenna(tiedosto)
                                 print(v.viitekoodi, " deleted")
 
                         if not poistettu:
@@ -305,7 +361,7 @@ class Syote:
                     print(f"Attribute '{attribuutti}' not found")
                     continue
 
-                print(f"\nEdit reference:")
+                print("\nEdit reference:")
                 print(f"Code: '{viite.viitekoodi}'")
                 print(f"Type: {viite.entry_type}\n")
                 self.list_obj.listaa_yksi(viite)
@@ -314,21 +370,52 @@ class Syote:
                     muokattavat = {attribuutti: viite.attributes[attribuutti]}
                 else:
                     muokattavat = viite.attributes
+                
 
                 for key, value in muokattavat.items():
-                    if key == "author":
+                    # Ohitetaan vaihtoehtoinen kenttä, jos toinen vaihtoehto on jo valittu
+                    ohita = False
+
+                    for kentta in viite.required + viite.optional:
+                        if isinstance(kentta, list) and key in kentta:
+                            toinen_valittu = any(
+                                viite.attributes.get(vaihtoehto)
+                                for vaihtoehto in kentta
+                                    if vaihtoehto != key
+                            )
+
+                            if toinen_valittu:
+                                ohita = True
+
+                    if ohita:
+                        continue
+                    # Muutetaan kirjoittaja- ja toimittajalistat tekstiksi
+                    if key in ("author", "editor") and isinstance(value, list):
                         value = ", ".join(value)
+
+                    # Ohitetaan tyhjät valinnaiset kentät massamuokkauksessa
+                    if (
+                        attribuutti is None
+                        and key in viite.optional
+                        and value in (None, "", [])
+                    ):
+                        continue
 
                     uusi_arvo = input(f"{key} [{value}]: ")
 
                     if uusi_arvo.strip():
-                        if key == "author":
-                            authors = [author.strip() for author in uusi_arvo.split(",")]
-                            viite.attributes[key] = authors
+                        if key in ("author", "editor"):
+                            henkilot = [
+                                h.strip()
+                                for h in uusi_arvo.split(",")
+                                if h.strip()
+                            ]
+                            viite.attributes[key] = henkilot
                         else:
                             viite.set_attribute(key, uusi_arvo)
 
                 self.unsaved = True
+                self.tallenna(tiedosto)
                 print("\nReference updated")
 
             elif inp.startswith("tag"):
@@ -342,6 +429,7 @@ class Syote:
                     if viite.get_viitekoodi()==viitekoodi:
                         viite.set_tag(tagi)
                         self.unsaved = True
+                        self.tallenna(tiedosto)
                         print("Tag: ",tagi," set for citation: ",viite.get_viitekoodi())
 
             elif inp == "bibtex":
@@ -354,7 +442,7 @@ class Syote:
 
                 match command:
                     case "":
-                        print("Available commands: types / new / list / delete / edit / exit / bibtex\n")
+                        print("Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n")
                     case "help":
                         print("Lists all available commands, (help [command]) prints specific commands info\n")
                     case "new":
@@ -376,6 +464,9 @@ class Syote:
                         print("Creates .bib file from current citations")
                     case "tag":
                         print("Group citations by category by giving them a tag. (tag [code] [name] )\n")
+                    case "doi":
+                        print("\nAdd citation by doi\n\nUsage: doi https://doi.org/10.1112/jlms/s2-7.4.709\n" \
+                        "or\ndoi 10.1112/jlms/s2-7.4.709\n")
                     case "save":
                         print("save current modifications\n")
                     case _:
