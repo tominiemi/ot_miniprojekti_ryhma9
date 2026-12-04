@@ -132,7 +132,7 @@
         "year"
       ],
       "optional": [
-        "type",
+        "typee",
         "address",
         "month",
         "note"
