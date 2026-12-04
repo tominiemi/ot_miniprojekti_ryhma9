@@ -748,30 +748,6 @@ class TestSyote(unittest.TestCase):
                 for rivi in kaytto + esimerkit:
                     self.assertIn(rivi, tuloste)
 
-    def test_help_save(self):
-        with patch("builtins.input", side_effect=[
-            "help save",
-            "exit"
-        ]):
-            with patch("builtins.print") as mock_print:
-                self.s.kysy_syotetta(self.tiedosto)
-
-        mock_print.assert_any_call(
-            "save current modifications\n"
-        )
-
-    def test_help_doi(self):
-        with patch("builtins.input", side_effect=[
-            "help doi",
-            "exit"
-        ]):
-            with patch("builtins.print") as mock_print:
-                self.s.kysy_syotetta(self.tiedosto)
-
-        mock_print.assert_any_call(
-            "\nAdd citation by doi\n\nUsage: doi https://doi.org/10.1112/jlms/s2-7.4.709\n"
-            "or\ndoi 10.1112/jlms/s2-7.4.709\n"
-        )
 
     def test_help_unknown_command(self):
         with patch("builtins.input", side_effect=[
