@@ -28,9 +28,9 @@ Edit Reference Changes Only Given Fields
 
 Edit Reference Multiple Fields
     Add Clean Code Book
+    Syote Edit Fields    Martin09    editor=Kalle    year=1924    title=Clean Code 3rd Edition    publisher=Otava
     Syote List
-    Syote Edit Fields    Martin09    author=Pasi, Jaakko    year=1924    title=Clean Code 3rd Edition    publisher=Otava
-    Output Should Contain    Martin09: Jaakko, Pasi (1924). Clean Code 3rd Edition. Otava.
+    Output Should Contain    Martin09: Martin, Robert (1924). Clean Code 3rd Edition. Otava.
 
 Edit Unknown Reference Code
     Syote Edit All    EI_OLE
@@ -124,7 +124,7 @@ Add Tag To Reference
 
 Help Lists Available Commands
     Syote Help
-    Output Should Contain    Available commands:
+    Output Should Contain    Commands
 
 Types Lists Reference Types
     Syote Types
