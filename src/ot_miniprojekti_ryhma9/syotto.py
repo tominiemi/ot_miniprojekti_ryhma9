@@ -51,7 +51,6 @@ class Syote:
 
         return syote
 
-    #Serachia varten
     def search_viitteet(self, haku):
             haku = haku.lower()
             loydetyt = []
@@ -71,7 +70,6 @@ class Syote:
                         break
 
             return loydetyt
-
 
     def kysy_syotetta(self, tiedosto="viitteet.json"):
         inp = ""
