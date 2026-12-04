@@ -4,6 +4,35 @@ from ot_miniprojekti_ryhma9.list import List
 from ot_miniprojekti_ryhma9.reference import Reference
 from ot_miniprojekti_ryhma9.doi import get_citation
 
+OHJEET = {
+    "list":   (["list", "list tags"],
+               "List all citations, or all tags and their citations", []),
+    "types":  (["types"],
+               "List the available citation types", []),
+    "new":    (["new", "new [type]"],
+               "Add a new citation (type cancel to stop)", ["new article"]),
+    "doi":    (["doi [doi]"],
+               "Add a citation from a DOI",
+               ["doi 10.1112/jlms/s2-7.4.709",
+                "doi https://doi.org/10.1112/jlms/s2-7.4.709"]),
+    "edit":   (["edit [code]", "edit [code] [attribute]"],
+               "Edit a citation (Enter keeps the old value)",
+               ["edit Matti2005", "edit Matti2005 title"]),
+    "tag":    (["tag [code] [tag]"],
+               "Give a citation a tag to group it", ["tag Matti2005 thesis"]),
+    "search": (["search [pattern]"],
+               "Search citations by a pattern", ["search Matti", "search 2005"]),
+    "delete": (["delete", "delete [code]"],
+               "Delete a citation by code, or pick from a list", ["delete Matti2005"]),
+    "bibtex": (["bibtex"],
+               "Write all citations to viitteet.bib", []),
+    "exit":   (["exit"],
+               "Quit (changes are saved automatically)", []),
+}
+
+VIIVA = "-" * 60
+
+
 class Syote:
     def __init__(self):
         self.list_obj = List()
@@ -19,6 +48,31 @@ class Syote:
         with open(tiedosto, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
         self.unsaved = False
+
+    def tulosta_ohje(self, komento=""):
+        if komento == "":
+            leveys = max(len(kaytto[0]) for kaytto, _, _ in OHJEET.values()) + 3
+            print(f"\n{VIIVA}\n  Commands\n{VIIVA}")
+            for kaytto, kuvaus, _ in OHJEET.values():
+                print(f"  {kaytto[0]:<{leveys}}{kuvaus}")
+            print(f"{VIIVA}\n  Type help [command] for details, e.g. help edit\n")
+            return
+
+        if komento not in OHJEET:
+            print(f"\nNo command '{komento}'. Type help to see all commands.\n")
+            return
+
+        kaytto, kuvaus, esimerkit = OHJEET[komento]
+        print(f"\n{VIIVA}\n  {komento}\n{VIIVA}")
+        print(f"  {kuvaus}\n")
+        print("  Usage:")
+        for rivi in kaytto:
+            print(f"    {rivi}")
+        if esimerkit:
+            print("\n  Examples:")
+            for rivi in esimerkit:
+                print(f"    {rivi}")
+        print()
 
     def lataa_viitteet(self, tiedosto="viitteet.json"):
         if not Path(tiedosto).exists():
@@ -52,24 +106,24 @@ class Syote:
         return syote
 
     def search_viitteet(self, haku):
-            haku = haku.lower()
-            loydetyt = []
+        haku = haku.lower()
+        loydetyt = []
 
-            for viite in self.viitteet:
-                if haku in viite.viitekoodi.lower() or haku in viite.entry_type.lower():
+        for viite in self.viitteet:
+            if haku in viite.viitekoodi.lower() or haku in viite.entry_type.lower():
+                loydetyt.append(viite)
+                continue
+
+            for arvo in viite.attributes.values():
+
+                if isinstance(arvo, list):
+                    arvo = " ".join(str(x) for x in arvo)
+
+                if haku in str(arvo).lower():
                     loydetyt.append(viite)
-                    continue
+                    break
 
-                for arvo in viite.attributes.values():
-
-                    if isinstance(arvo, list):
-                        arvo = " ".join(str(x) for x in arvo)
-
-                    if haku in str(arvo).lower():
-                        loydetyt.append(viite)
-                        break
-
-            return loydetyt
+        return loydetyt
 
     def kysy_syotetta(self, tiedosto="viitteet.json"):
         inp = ""
@@ -147,7 +201,7 @@ class Syote:
                 try:
                     viite = Reference(tyyppi)
                 except ValueError as e:
-                    print(f"Virhe: {e}")
+                    print(f"Error: {e}")
                     continue
 
                 sama_koodi = True
@@ -289,7 +343,7 @@ class Syote:
 
                 response.set_viitekoodi(koodi)
                 self.viitteet.append(response)
-                self.unsaved = True
+                self.tallenna(tiedosto)
                 print("New citation added!")
 
             elif inp.startswith("search"):
@@ -440,48 +494,8 @@ class Syote:
                 print("BibTeX file created!")
 
             elif inp.startswith("help"):
-                osat = inp.split(" ")
-                command = osat[1] if len(osat) > 1 else ""
-
-                match command:
-                    case "":
-                        print("Available commands: types / new / list / delete / edit / exit / bibtex / tag / save\n")
-                    case "help":
-                        print("Lists all available commands, (help [command]) prints specific commands info\n")
-                    case "new":
-                        print("Start adding a new citation (new [type])\n")
-                    case "list":
-                        print("Gives list of all existing citations\nlist tags lists tags and citations tagged with them")
-                    case "delete":
-                        print("Delete a citation by delete, then selecting the correct index from the printed list\n"
-                        "or by delete [reference code]\n")
-                    case "edit":
-                        print("Edit an existing citation (edit [Reference code])\n" \
-                        "Asks for info again, type updated info, press enter to move next\n" \
-                        "Just press enter, if you dont want to change the field\n")
-                    case "exit":
-                        print("Closes and shuts down the application,\nall additions are automatically saved.\n")
-                    case "types":
-                        print("Gives a list of the available types of citations\n")
-                    case "bibtex":
-                        print("Creates .bib file from current citations")
-                    case "tag":
-                        print("Group citations by category by giving them a tag. (tag [code] [name] )\n")
-                    case "doi":
-                        print("\nAdd citation by doi\n\nUsage: doi https://doi.org/10.1112/jlms/s2-7.4.709\n" \
-                        "or\ndoi 10.1112/jlms/s2-7.4.709\n")
-                    case "save":
-                        print("save current modifications\n")
-                    case _:
-                        print("Try again, no such command found!\n")
-
-            elif inp == "save":
-                self.tallenna(tiedosto)
-                print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!   Changes saved!   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")                
-                print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+                osat = inp.split()
+                self.tulosta_ohje(osat[1] if len(osat) > 1 else "")
 
                 
 
