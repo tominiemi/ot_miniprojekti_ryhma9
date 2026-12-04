@@ -15,7 +15,7 @@ TEKA3003 Ohjelmistotuotanto miniprojektin repositorio ryhmälle 9
 [Linkki projektin backlogiin](https://jyu-my.sharepoint.com/:x:/g/personal/tsniemi_jyu_fi/IQBSWPW4fW00QbYaRjhJGizsAY0_ycqKrFx-kxDbhEjvBt8?e=04E1Bq)
 
 ## Hyväksymiskriteerien robot-testit
-[Sprintti 2](https://github.com/tominiemi/ot_miniprojekti_ryhma9/blob/main/tests/syotto.robot)
+[syotto.robot](https://github.com/tominiemi/ot_miniprojekti_ryhma9/blob/main/tests/syotto.robot)
 
 ## Definition of done
 - Toteutetun koodin testikattavuuden tulee olla kohtuullinen
@@ -30,12 +30,12 @@ TEKA3003 Ohjelmistotuotanto miniprojektin repositorio ryhmälle 9
 - Lataa ja pura ohjelma
 - Asenna riippuvuudet komennolla `uv sync`
 - Suorita ohjelma komennolla `uv run python src/ot_miniprojekti_ryhma9/__init__.py`
-- Aja ohjelmaa komennoilla `new` ja `list`
+- Aja ohjelmaa käyttöliittymän ohjeilla
 
 ### Releasen asennus
 
 - Aja komento ```uv tool install https://github.com/tominiemi/ot_miniprojekti_ryhma9/releases/download/v0.1.0/ot_miniprojekti_ryhma9-0.1.0-py3-none-any.whl```
-- käynnistä sovellus komennolla ```ref```
+- Käynnistä sovellus komennolla ```ref```
 
 ## Lisenssi
 Julkaistu MIT-lisenssillä. Katso lisätietoja tiedostosta [`LICENSE`](LICENSE).
