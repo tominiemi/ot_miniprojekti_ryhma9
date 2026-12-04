@@ -12,6 +12,12 @@ Syote New
     END
     Run Application
 
+Syote New Type Only
+    [Arguments]    ${type}
+    Input    new
+    Input    ${type}
+    Run Application
+
 Syote List
     [Arguments]    ${rajaus}=${EMPTY}
     Input    list ${rajaus}
@@ -47,6 +53,10 @@ Syote Help
     Input    help ${kentta}
     Run Application
 
+Syote Types
+    Input    types
+    Run Application
+
 Syote Bibtex
     Input    bibtex
     Run Application
@@ -72,3 +82,25 @@ Syote DOI But Don't Add
     Input    doi ${doi}
     Input    n
     Run Application
+
+Syote Search
+    [Arguments]    ${arvo}
+    Input    search ${arvo}
+    Run Application
+
+# Valmiit viitteet testien esivalmisteluun
+
+Add Clean Code Book
+    Syote New    book    Martin09    author    Robert, Martin    Clean Code    Prentice Hall    2008
+
+Add Muumikirja
+    Syote New    book    muumikirja    author    Jansson, Tove    Muumit Kouvolassa    Ottava    2003
+
+Add Muumiartikkeli
+    Syote New    article    muumiartikkeli    Johannes Petri, Suvinen Milla    Muumien lumoisuus    Medicine & Health    2011
+
+Edit Author Only
+    [Documentation]    Changes only the author. The four empty answers keep
+    ...    the other fields (editor, title, publisher, year) unchanged.
+    [Arguments]    ${viitekoodi}    ${authors}
+    Syote Edit All    ${viitekoodi}    ${authors}    ${EMPTY}    ${EMPTY}    ${EMPTY}    ${EMPTY}
