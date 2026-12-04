@@ -99,6 +99,8 @@ class Reference:
         self.attributes[key] = word
 
     def set_viitekoodi(self,viitekoodi):
+        if viitekoodi == "":
+            raise ValueError(f"You have to provide a reference code")
         self.viitekoodi = viitekoodi
 
     def get_viitekoodi(self):

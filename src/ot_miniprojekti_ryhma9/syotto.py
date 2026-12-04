@@ -105,6 +105,7 @@ class Syote:
 
         return syote
 
+    #Serachia varten
     def search_viitteet(self, haku):
         haku = haku.lower()
         loydetyt = []
@@ -124,6 +125,7 @@ class Syote:
                     break
 
         return loydetyt
+
 
     def kysy_syotetta(self, tiedosto="viitteet.json"):
         inp = ""
@@ -209,7 +211,7 @@ class Syote:
                     sama_koodi = False
                     inp_viite = self.onko_cancel("Reference code for your citation: ")
                     if inp_viite is None:
-                        break
+                        continue
 
                     for v in self.viitteet:
                         if v.viitekoodi == inp_viite:
@@ -220,7 +222,12 @@ class Syote:
                 if inp_viite is None:
                     print("Cancelled creating a new citation\n")
                     continue
-                viite.set_viitekoodi(inp_viite)
+                try:
+                    viite.set_viitekoodi(inp_viite)
+                except ValueError as e:
+                    print(e)
+                    continue
+                    
 
                 # Kysytään pakolliset attribuutit
                 for i in viite.required:
@@ -448,15 +455,32 @@ class Syote:
 
                 for key, value in muokattavat.items():
                     # Ohitetaan vaihtoehtoinen kenttä, jos toinen vaihtoehto on jo valittu
+                    ohita = False
 
-                    
+                    for kentta in viite.required + viite.optional:
+                        if isinstance(kentta, list) and key in kentta:
+                            toinen_valittu = any(
+                                viite.attributes.get(vaihtoehto)
+                                for vaihtoehto in kentta
+                                    if vaihtoehto != key
+                            )
+
+                            if toinen_valittu:
+                                ohita = True
+
+                    if ohita:
+                        continue
                     # Muutetaan kirjoittaja- ja toimittajalistat tekstiksi
                     if key in ("author", "editor") and isinstance(value, list):
                         value = ", ".join(value)
 
                     # Ohitetaan tyhjät valinnaiset kentät massamuokkauksessa
-                    
-                        
+                    if (
+                        attribuutti is None
+                        and key in viite.optional
+                        and value in (None, "", [])
+                    ):
+                        continue
 
                     uusi_arvo = input(f"{key} [{value}]: ")
 

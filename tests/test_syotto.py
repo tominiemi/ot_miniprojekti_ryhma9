@@ -101,6 +101,7 @@ class TestSyote(unittest.TestCase):
         mock_print.assert_called_once()
         self.assertIn("invalid", mock_print.call_args.args[0])
 
+
     def test_new_duplicate_viitekoodi(self):
         self.luo_testiviite("ABC123")
 
