@@ -52,6 +52,7 @@ class Syote:
 
         return syote
 
+    #Serachia varten
     def search_viitteet(self, haku):
             haku = haku.lower()
             loydetyt = []
