@@ -76,13 +76,11 @@ class TestDoi(unittest.TestCase):
             timeout=20,
         )
         self.assertEqual(tulos.entry_type, "article")
-        self.assertEqual(tulos.attributes, {
-            "author": ["LeCun Yann", "Bengio Yoshua"],
-            "title": "Deep learning",
-            "journal": "Nature",
-            "year": "2015",
-            "doi": DOI,
-        })
+        self.assertEqual(tulos.attributes["author"], ["LeCun Yann", "Bengio Yoshua"])
+        self.assertEqual(tulos.attributes["title"], "Deep learning")
+        self.assertEqual(tulos.attributes["journal"], "Nature")
+        self.assertEqual(tulos.attributes["year"], "2015")
+        self.assertEqual(tulos.attributes["doi"], DOI)
 
     def test_inproceedings_luodaan_oikein(self):
         data = {

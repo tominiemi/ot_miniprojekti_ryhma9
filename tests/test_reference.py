@@ -17,6 +17,7 @@ from ot_miniprojekti_ryhma9.reference import Reference
 class TestReference(unittest.TestCase):
 
 
+
     def setUp(self):
         self.testOlio = Reference("book")
 
@@ -28,11 +29,100 @@ class TestReference(unittest.TestCase):
             "Pekka"
         )
 
-    def test_get_attributes(self):
-        self.testOlio.set_attribute("author","Pekka")
-        self.testOlio.set_attribute("title","Pekan stoori")
-        self.assertEqual(self.testOlio.get_attributes(),{"author":"Pekka","editor":None,"title":"Pekan stoori","publisher":None,"year":None})
+    def test_add_editor_lisaa_editorin(self):
+        self.testOlio.add_editor("Matti Meikäläinen")
 
+        self.assertEqual(
+        self.testOlio.attributes["editor"],
+        ["Matti Meikäläinen"]
+    )
+
+
+    def test_add_editor_lisaa_useita_editoreita(self):
+        self.testOlio.add_editor("Matti Meikäläinen")
+        self.testOlio.add_editor("Maija Malli")
+
+        self.assertEqual(
+        self.testOlio.attributes["editor"],
+        ["Matti Meikäläinen", "Maija Malli"]
+    )
+
+
+    def test_add_editor_nostaa_virheen(self):
+        test_schema = {
+            "bibtex": {
+                "article": {
+                    "required": ["author", "title", "journal", "year"]
+                }
+            }
+        }
+
+        with patch(
+            "ot_miniprojekti_ryhma9.reference.open",
+            mock_open(read_data=json.dumps(test_schema)),
+            create=True,
+        ):
+            viite = Reference("article")
+
+        with self.assertRaises(ValueError):
+            viite.add_editor("Matti Meikäläinen")
+
+
+    def test_add_author_alustaa_vaihtoehtoisen_kentan(self):
+        self.testOlio.add_author("Matti Meikäläinen")
+
+        self.assertEqual(
+            self.testOlio.attributes["author"],
+            ["Matti Meikäläinen"]
+        )
+
+
+    def test_to_bibtex_muotoilee_editorin(self):
+        self.testOlio.set_viitekoodi("Test2026")
+        self.testOlio.add_editor("Matti Meikäläinen")
+        self.testOlio.set_attribute("title", "Testikirja")
+        self.testOlio.set_attribute("publisher", "Testikustantamo")
+        self.testOlio.set_attribute("year", "2026")
+
+        result = self.testOlio.to_bibtex()
+
+        self.assertIn("editor = {Matti Meikäläinen}", result)
+
+    def test_get_attributes(self):
+        test_schema = {
+            "bibtex": {
+                "book": {
+                    "required": [
+                        "title",
+                        ["author", "editor"],
+                        "publisher",
+                        "year"
+                    ]
+                }
+            }
+        }
+
+        with patch(
+            "ot_miniprojekti_ryhma9.reference.open",
+            mock_open(read_data=json.dumps(test_schema)),
+            create=True,
+        ):
+            viite = Reference("book")
+
+        viite.set_attribute("author", "Pekka")
+        viite.set_attribute("title", "Pekan stoori")
+
+        self.assertEqual(
+            viite.get_attributes(),
+            {
+                "title": "Pekan stoori",
+                "author": "Pekka",
+                "editor": None,
+                "publisher": None,
+                "year": None,
+            }
+        )
+        
 
     def test_set_viitekoodi(self, viitekoodi = "Moikka211"):
         self.testOlio.set_viitekoodi(viitekoodi)
@@ -59,9 +149,25 @@ class TestReference(unittest.TestCase):
                 self.testOlio.set_attribute("ouwhdi", "awhdidh")
 
     def test_add_author_nostaa_virheen(self):
-            self.testOlio5 = Reference("misc")
-            with self.assertRaises(ValueError):
-                self.testOlio5.add_author("Pena")
+        test_schema = {
+            "bibtex": {
+                "misc": {
+                    "required": ["title"]
+                }
+            }
+        }
+
+        with patch(
+            "ot_miniprojekti_ryhma9.reference.open",
+            mock_open(read_data=json.dumps(test_schema)),
+            create=True,
+        ):
+            viite = Reference("misc")
+
+        with self.assertRaises(ValueError):
+            viite.add_author("Pena")
+
+    
 
     def test_get_authors_sorted_toimii(self):
         self.testOlio.add_author("Aapinen Aapo")
@@ -107,6 +213,7 @@ def make_reference():
 
 # --- konstruktori ---
 
+
 def test_entry_type_muunnetaan_pieniksi_kirjaimiksi(make_reference):
     ref = make_reference("ARTICLE")
 
@@ -135,7 +242,7 @@ def test_vaihtoehtoiset_kentat_lisataan_kaikki(make_reference):
 
     assert ref.attributes == {
         "title": None,
-        "author": [],
+        "author": None,
         "editor": None,
         "publisher": None,
         "year": None,
@@ -283,5 +390,28 @@ def test_to_bibtex_sulkee_viitteen_aaltosulkeella(make_reference):
 
     assert result.endswith("}")
 
+def test_set_tag_lisaa_tagin(make_reference):
+    ref = make_reference("article")
 
-   
+    ref.set_tag("important")
+
+    assert ref.get_tags() == ["important"]
+
+
+def test_set_tag_ei_lisaa_samaa_tagia_useasti(make_reference):
+    ref = make_reference("article")
+
+    ref.set_tag("important")
+    ref.set_tag("important")
+
+    assert ref.get_tags() == ["important"]
+
+
+def test_set_tag_lisaa_useita_erilaisia_tageja(make_reference):
+    ref = make_reference("article")
+
+    ref.set_tag("important")
+    ref.set_tag("research")
+    ref.set_tag("python")
+
+    assert ref.get_tags() == ["important", "research", "python"]
