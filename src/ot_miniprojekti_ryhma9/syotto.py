@@ -394,11 +394,7 @@ class Syote:
                         value = ", ".join(value)
 
                     # Ohitetaan tyhjät valinnaiset kentät massamuokkauksessa
-                    if (
-                        attribuutti is None
-                        and key in viite.optional
-                        and value in (None, "", [])
-                    ):
+                    
                         continue
 
                     uusi_arvo = input(f"{key} [{value}]: ")
