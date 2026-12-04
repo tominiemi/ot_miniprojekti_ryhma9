@@ -181,7 +181,174 @@ class TestSyote(unittest.TestCase):
         mock_print.assert_any_call(
             "Cancelled creating a new citation\n"
         )
+
+    def test_new_book_author_alternative(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "author",
+            "Smith",
+            "My Book",
+            "Publisher",
+            "2025",
+            "", "", "", "", "", "", "",
+            "exit",
+            "n"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        viite = next(v for v in self.s.viitteet if v.viitekoodi == "ABC123")
+
+        self.assertEqual(viite.attributes["author"], ["Smith"])
+
+    def test_new_book_editor_alternative(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "editor",
+            "Smith",
+            "My Book",
+            "Publisher",
+            "2025",
+            "", "", "", "", "", "", "", 
+            "exit",
+            "n"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        viite = next(v for v in self.s.viitteet if v.viitekoodi == "ABC123")
+
+        self.assertEqual(viite.attributes["editor"], ["Smith"])
+
+    def test_new_book_invalid_author_editor_choice(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "wrong",
+            "author",
+            "Smith",
+            "My Book",
+            "Publisher",
+            "2025",
+            "", "", "", "", "", "", "",
+            "exit",
+            "n"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        tulosteet = [
+            str(call) for call in mock_print.call_args_list
+        ]
+
+        self.assertTrue(
+            any("Invalid field" in tuloste for tuloste in tulosteet)
+        )
+
+    def test_new_book_cancel_author_editor_choice(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "cancel",
+            "exit",
+            "n"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertFalse(
+            any(v.viitekoodi == "ABC123" for v in self.s.viitteet)
+        )
+
+        mock_print.assert_any_call("Cancelled creating a new citation\n")
     
+    def test_new_book_cancel_author_input(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "author",
+            "cancel",
+            "exit",
+            "n"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertFalse(
+            any(v.viitekoodi == "ABC123" for v in self.s.viitteet)
+        )
+
+        mock_print.assert_any_call("Cancelled creating a new citation\n")
+
+    def test_new_book_multiple_authors(self):
+        with patch("builtins.input", side_effect=[
+            "new book",
+            "ABC123",
+            "author",
+            "Smith, Doe, Brown",
+            "My Book",
+            "Publisher",
+            "2025",
+            "", "", "", "", "", "", "",
+            "exit",
+            "n"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        viite = next(v for v in self.s.viitteet if v.viitekoodi == "ABC123")
+
+        self.assertEqual(
+            viite.attributes["author"],
+            ["Smith", "Doe", "Brown"]
+        )
+
+    def test_new_inbook_chapter_alternative(self):
+        with patch("builtins.input", side_effect=[
+            "new inbook",
+            "ABC123",
+            "author",
+            "Smith",
+            "My Book",
+            "chapter",
+            "5",
+            "Publisher",
+            "2025",
+            "", "", "", "", "", "", "", "",
+            "exit",
+            "n"
+        ]):
+            self.s.kysy_syotetta(self.tiedosto)
+
+        viite = next(
+            v for v in self.s.viitteet
+            if v.viitekoodi == "ABC123"
+        )
+
+        self.assertEqual(viite.attributes["author"], ["Smith"])
+        self.assertEqual(viite.attributes["chapter"], "5")
+
+    def test_new_inbook_cancel_chapter_input(self):
+        with patch("builtins.input", side_effect=[
+            "new inbook",
+            "ABC123",
+            "author",
+            "Smith",
+            "My Book",
+            "chapter",
+            "cancel",
+            "exit",
+            "n"
+        ]):
+            with patch("builtins.print") as mock_print:
+                self.s.kysy_syotetta(self.tiedosto)
+
+        self.assertFalse(
+            any(v.viitekoodi == "ABC123" for v in self.s.viitteet)
+        )
+
+        mock_print.assert_any_call(
+            "Cancelled creating a new citation\n"
+        )
 
     def test_edit(self):
         self.tiedosto.write_text(json.dumps({
