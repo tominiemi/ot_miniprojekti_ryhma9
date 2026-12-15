@@ -34,7 +34,7 @@ TEKA3003 Ohjelmistotuotanto miniprojektin repositorio ryhmälle 9
 
 ### Releasen asennus
 
-- Aja komento ```uv tool install https://github.com/tominiemi/ot_miniprojekti_ryhma9/releases/download/v0.1.0/ot_miniprojekti_ryhma9-0.1.0-py3-none-any.whl```
+- Aja komento ```uv tool install https://github.com/tominiemi/ot_miniprojekti_ryhma9/releases/download/v1.0.0/ot_miniprojekti_ryhma9-1.0.0-py3-none-any.whl```
 - Käynnistä sovellus komennolla ```ref```
 
 ## Lisenssi
